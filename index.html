@@ -78,7 +78,7 @@ async function sendOrder(){
  button.disabled=true;button.textContent="Saving your order...";
  try{
   const p_items=cart.map(x=>({menu_item_id:Number(x.id),quantity:1}));
-  const {data,error}=await db.rpc('place_order',{
+  const {data,error}=await db.rpc('place_order_with_notes',{
    p_customer_name:name,
    p_customer_phone:phone,
    p_delivery_address:note,
