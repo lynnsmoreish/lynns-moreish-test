@@ -42,7 +42,7 @@ footer{background:#0c0c0c;color:#fff;padding:35px max(6vw,20px);display:flex;jus
 <div class="admin-tabs"><button class="active" onclick="showTab('items',this)">Menu</button><button onclick="showTab('orders',this)">Orders</button><button onclick="showTab('inventory',this)">Inventory</button><button onclick="showTab('settings',this)">Settings</button></div>
 <div id="itemsTab"><div class="row"><h3>Menu items</h3><button class="btn primary" onclick="newItem()">+ Add item</button></div><div class="admin-list" id="adminItems"></div><div id="editArea"></div></div>
 <div id="ordersTab" style="display:none"><div class="row" style="align-items:center"><h3>Customer orders</h3><button class="btn outline" onclick="loadAdminOrders()">Refresh orders</button></div><div class="orders-toolbar"><input id="orderSearch" placeholder="Search order number, customer or phone" oninput="renderAdminOrders()"><select id="orderStatusFilter" onchange="renderAdminOrders()"><option value="all">All statuses</option><option value="pending">Pending</option><option value="preparing">Preparing</option><option value="ready">Ready</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option></select></div><div id="adminOrders" class="admin-list"><p class="muted">Open Orders to load customer orders.</p></div></div>
-<div id="inventoryTab" style="display:none"><div class="row" style="align-items:center"><h3>Inventory & stock</h3><button class="btn primary" onclick="newInventoryItem()">+ Add stock item</button></div><p class="muted">Record ingredients and packaging, monitor quantities and identify items that need reordering. Stock changes are manual for now.</p><div class="inventory-summary" id="inventorySummary"></div><div class="orders-toolbar"><input id="inventorySearch" placeholder="Search inventory item" oninput="renderInventory()"><select id="inventoryFilter" onchange="renderInventory()"><option value="all">All items</option><option value="low">Low stock</option><option value="inactive">Inactive</option></select><button class="btn outline" onclick="loadInventory()">Refresh</button></div><div id="inventoryList" class="admin-list"><p class="muted">Open Inventory to load stock records.</p></div><div id="inventoryEdit"></div></div>
+<div id="inventoryTab" style="display:none"><div class="row" style="align-items:center"><h3>Inventory & stock</h3><button class="btn primary" onclick="newInventoryItem()">+ Add stock item</button></div><p class="muted">Record ingredients and packaging, monitor quantities and identify items that need reordering.</p><div class="admin-tabs" style="margin-top:10px"><button class="active" id="stockSectionBtn" onclick="showInventorySection('stock',this)">Stock</button><button id="recipeSectionBtn" onclick="showInventorySection('recipes',this)">Recipes</button></div><section id="stockSection"><div class="inventory-summary" id="inventorySummary"></div><div class="orders-toolbar"><input id="inventorySearch" placeholder="Search inventory item" oninput="renderInventory()"><select id="inventoryFilter" onchange="renderInventory()"><option value="all">All items</option><option value="low">Low stock</option><option value="inactive">Inactive</option></select><button class="btn outline" onclick="loadInventory()">Refresh</button></div><div id="inventoryList" class="admin-list"><p class="muted">Open Inventory to load stock records.</p></div><div id="inventoryEdit"></div></section><section id="recipesSection" style="display:none"><p class="muted">Set the ingredients and quantities used to prepare each menu item. Quantities are recorded for the batch size shown. You can edit them at any time.</p><div class="field"><label>Menu item</label><select id="recipeMenuSelect" onchange="loadSelectedRecipe()"><option value="">Choose a menu item</option></select></div><div class="row"><div class="field"><label>Batch size (servings)</label><input id="recipeBatchSize" type="number" min="1" max="1000" step="1" value="10"></div><div class="field" style="justify-content:end"><button class="btn outline" onclick="addRecipeRow()">+ Add ingredient</button></div></div><div id="recipeRows"><p class="muted">Choose a menu item to view or create its recipe.</p></div><button class="btn primary" id="saveRecipeButton" onclick="saveSelectedRecipe()" disabled>Save recipe</button><p class="muted" id="recipeMessage">Recipes are saved separately from stock. Automatic stock deductions will be enabled only after recipe testing.</p></section></div>
 <div id="settingsTab" style="display:none"><div class="field"><label>WhatsApp number (include country code, no + or spaces)</label><input id="waNumber" placeholder="233XXXXXXXXX"></div><div class="field"><label>Opening hours</label><input id="hours" placeholder="e.g. Mon–Sat, 9am–8pm"></div><div class="field"><label>Location</label><input id="location" value="Afienya, Ghana"></div><button class="btn primary" id="saveSettingsButton" onclick="saveSettings()">Save settings</button><p class="muted">These settings are saved to your shared Supabase database.</p></div>
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -209,6 +209,68 @@ async function saveInventoryItem(id,isNew){
 }
 async function toggleInventoryActive(id){if(!adminSession)return alert("Please sign in again.");const x=inventoryItems.find(i=>Number(i.id)===Number(id));if(!x)return;try{const {error}=await db.from("inventory_items").update({is_active:x.is_active===false}).eq("id",id);if(error)throw error;await loadInventory();}catch(e){alert("Could not update item: "+e.message)}}
 async function deleteInventoryItem(id){if(!adminSession)return alert("Please sign in again.");if(!confirm("Permanently delete this inventory record?"))return;try{const {error}=await db.from("inventory_items").delete().eq("id",id);if(error)throw error;await loadInventory();}catch(e){alert("Could not delete inventory item: "+e.message)}}
+
+
+// Recipe editor. Recipes are stored separately and do not change stock until a later, tested deduction step.
+let recipeMenuItems=[];
+let recipeInventoryItems=[];
+function showInventorySection(section,btn){
+ document.getElementById("stockSection").style.display=section==="stock"?"block":"none";
+ document.getElementById("recipesSection").style.display=section==="recipes"?"block":"none";
+ document.getElementById("stockSectionBtn").classList.toggle("active",section==="stock");
+ document.getElementById("recipeSectionBtn").classList.toggle("active",section==="recipes");
+ if(section==="recipes")loadRecipeEditor();
+}
+async function loadRecipeEditor(){
+ if(!adminSession)return;
+ const msg=document.getElementById("recipeMessage");msg.textContent="Loading menu items and ingredients…";
+ try{
+  const [m,i]=await Promise.all([
+   db.from("menu_items").select("id,name,is_available").order("name"),
+   db.from("inventory_items").select("id,name,unit,item_type,is_active").eq("is_active",true).order("name")
+  ]);
+  if(m.error)throw m.error;if(i.error)throw i.error;
+  recipeMenuItems=m.data||[];recipeInventoryItems=i.data||[];
+  const sel=document.getElementById("recipeMenuSelect"),previous=sel.value;
+  sel.innerHTML='<option value="">Choose a menu item</option>'+recipeMenuItems.map(x=>`<option value="${Number(x.id)}">${esc(x.name)}${x.is_available===false?" (Unavailable)":""}</option>`).join("");
+  if(previous&&recipeMenuItems.some(x=>String(x.id)===previous))sel.value=previous;
+  msg.textContent="Choose a menu item, then enter the ingredient quantities for the batch size.";
+  if(sel.value)await loadSelectedRecipe();
+ }catch(e){console.error(e);msg.textContent="Could not load recipe editor: "+(e.message||"Check the recipe table and admin permissions.");}
+}
+async function loadSelectedRecipe(){
+ const menuId=Number(document.getElementById("recipeMenuSelect").value),rows=document.getElementById("recipeRows"),save=document.getElementById("saveRecipeButton");
+ rows.innerHTML="";save.disabled=true;if(!menuId){rows.innerHTML='<p class="muted">Choose a menu item to view or create its recipe.</p>';return;}
+ try{
+  const {data,error}=await db.from("menu_item_ingredients").select("inventory_item_id,quantity,batch_servings").eq("menu_item_id",menuId).order("id");if(error)throw error;
+  const existing=data||[];document.getElementById("recipeBatchSize").value=existing.length?Number(existing[0].batch_servings||10):10;
+  if(existing.length){existing.forEach(x=>addRecipeRow(Number(x.inventory_item_id),Number(x.quantity)));}
+  else{addRecipeRow();}
+  save.disabled=false;document.getElementById("recipeMessage").textContent=existing.length?"Existing recipe loaded. Change quantities or add/remove ingredients, then save.":"No recipe saved for this meal yet. Add its ingredients and quantities, then save.";
+ }catch(e){console.error(e);rows.innerHTML='<p class="muted">Could not load this recipe: '+esc(e.message||"Check the menu_item_ingredients table.")+'</p>';document.getElementById("recipeMessage").textContent="Recipe could not be loaded.";}
+}
+function addRecipeRow(selectedId="",quantity=""){
+ const host=document.getElementById("recipeRows");
+ const row=document.createElement("div");row.className="order-card recipe-row";row.style.display="grid";row.style.gridTemplateColumns="minmax(0,2fr) minmax(100px,1fr) auto";row.style.gap="8px";row.style.alignItems="end";
+ const options=recipeInventoryItems.filter(x=>x.is_active!==false).map(x=>`<option value="${Number(x.id)}" ${Number(x.id)===Number(selectedId)?"selected":""}>${esc(x.name)} (${esc(x.unit||"unit")})</option>`).join("");
+ row.innerHTML=`<div class="field"><label>Ingredient</label><select class="recipe-ingredient"><option value="">Choose ingredient</option>${options}</select></div><div class="field"><label>Quantity</label><input class="recipe-quantity" type="number" min="0.000001" step="0.000001" value="${quantity===""?"":Number(quantity)}" placeholder="e.g. 3"></div><button type="button" class="btn outline" onclick="this.closest('.recipe-row').remove()">Remove</button>`;
+ host.appendChild(row);
+}
+async function saveSelectedRecipe(){
+ if(!adminSession)return alert("Please sign in again.");
+ const menuId=Number(document.getElementById("recipeMenuSelect").value),batch=Number(document.getElementById("recipeBatchSize").value);
+ if(!menuId||!Number.isInteger(batch)||batch<1||batch>1000)return alert("Choose a menu item and enter a valid batch size.");
+ const rows=[...document.querySelectorAll(".recipe-row")],ingredients=[];
+ for(const row of rows){const inventoryId=Number(row.querySelector(".recipe-ingredient").value),quantity=Number(row.querySelector(".recipe-quantity").value);if(!inventoryId||!Number.isFinite(quantity)||quantity<=0)return alert("Choose an ingredient and enter a quantity greater than zero for every row.");if(ingredients.some(x=>x.inventory_item_id===inventoryId))return alert("Each ingredient should appear only once. Combine its quantity into one row.");ingredients.push({inventory_item_id:inventoryId,quantity});}
+ if(!ingredients.length)return alert("Add at least one ingredient before saving.");
+ const button=document.getElementById("saveRecipeButton");button.disabled=true;button.textContent="Saving…";
+ try{
+  const {error}=await db.rpc("save_menu_item_recipe",{p_menu_item_id:menuId,p_batch_servings:batch,p_ingredients:ingredients});if(error)throw error;
+  document.getElementById("recipeMessage").textContent="Recipe saved successfully. These quantities are stored for future stock calculations; automatic deductions are not active yet.";
+  alert("Recipe saved successfully.");await loadSelectedRecipe();
+ }catch(e){console.error(e);alert("Could not save recipe: "+(e.message||"Check that you have run the recipe setup SQL in Supabase."));}
+ finally{button.disabled=false;button.textContent="Save recipe";}
+}
 
 let adminOrders=[];
 const orderStatuses=["pending","preparing","ready","delivered","cancelled"];
