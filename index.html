@@ -258,9 +258,16 @@ async function customerSignIn(){
  if(!email||!password){message.textContent="Enter your email address and password.";return;}
  message.textContent="Signing in…";
  try{
-  const {error}=await db.auth.signInWithPassword({email,password});
+  const {data,error}=await db.auth.signInWithPassword({email,password});
   if(error)throw error;
-  await refreshCustomerAccount();
+  // A Supabase login may belong to both a customer and an administrator.
+  const {data:adminRecord,error:adminCheckError}=await db.from("admin_users").select("user_id").eq("user_id",data.user.id).maybeSingle();
+  if(!adminCheckError && adminRecord){
+   closeCustomerAccount();
+   await openAdmin();
+  }else{
+   await refreshCustomerAccount();
+  }
  }catch(e){message.textContent=e.message||"Sign-in failed. Please try again.";}
 }
 async function customerSignUp(){
@@ -294,9 +301,24 @@ async function openAdmin(){
  const {data:{session}}=await db.auth.getSession();
  if(!session){document.getElementById("loginError").textContent="";document.getElementById("loginModal").classList.add("show");return;}
  const {data:adminRecord,error}=await db.from("admin_users").select("user_id").eq("user_id",session.user.id).maybeSingle();
- if(error||!adminRecord){alert("This account is not authorised to manage the website.");await db.auth.signOut();return;}
- adminSession=session;await loadAdminMenu();await loadSiteSettings();await loadAdminOrders();await loadBusinessRules();document.getElementById("adminModal").classList.add("show");
- document.getElementById("waNumber").value=settings.wa;document.getElementById("hours").value=settings.hours;document.getElementById("location").value=settings.location;
+ if(error||!adminRecord){
+  alert("This account is not authorised to manage the website. Please sign in with an administrator account.");
+  await db.auth.signOut();
+  return;
+ }
+ adminSession=session;
+ closeCustomerAccount();
+ closeModal("loginModal");
+ document.getElementById("adminModal").classList.add("show");
+ document.getElementById("waNumber").value=settings.wa;
+ document.getElementById("hours").value=settings.hours;
+ document.getElementById("location").value=settings.location;
+ // Show the admin panel immediately; a slow or unavailable data request must not
+ // leave the administrator looking at a blank page.
+ try{await loadAdminMenu();}catch(e){console.error("Admin menu load:",e);}
+ try{await loadSiteSettings();}catch(e){console.error("Site settings load:",e);}
+ try{await loadAdminOrders();}catch(e){console.error("Admin orders load:",e);}
+ try{await loadBusinessRules();}catch(e){console.error("Business rules load:",e);}
 }
 async function sendPasswordRecovery(){
  const email=document.getElementById("adminEmail").value.trim();
