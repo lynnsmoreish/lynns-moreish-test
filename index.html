@@ -292,8 +292,8 @@ async function customerSignOut(){
   const {data:{session},error:sessionError}=await db.auth.getSession();
   if(sessionError)throw sessionError;
   if(session){
-   // The same Supabase identity may also be an administrator. In that case,
-   // close only My Account; do not destroy the administrator's active session.
+   // If this identity is also an administrator, close only My Account.
+   // Keep the shared Supabase session so the admin dashboard stays signed in.
    const {data:adminRecord,error:adminCheckError}=await db.from("admin_users").select("user_id").eq("user_id",session.user.id).maybeSingle();
    if(adminCheckError)throw adminCheckError;
    if(adminRecord){closeCustomerAccount();return;}
