@@ -466,14 +466,20 @@ async function customerSignIn(){
 }
 async function customerSignOut(){
  try{
-  const {data:{session},error}=await db.auth.getSession();if(error)throw error;
-  if(session){
-   const {data:adminRecord,error:adminCheckError}=await db.from("admin_users").select("user_id").eq("user_id",session.user.id).maybeSingle();
-   if(adminCheckError)throw adminCheckError;
-   if(adminRecord){customerAccountUser=null;closeCustomerAccount();return;}
-  }
-  await db.auth.signOut();customerAccountUser=null;await refreshCustomerAccount();
- }catch(e){alert("Could not sign out: "+(e.message||"Unknown error"));}
+  // Customer and administrator currently share one Supabase auth session.
+  // Sign out explicitly instead of merely hiding the account modal.
+  const {error}=await db.auth.signOut();
+  if(error)throw error;
+  customerAccountUser=null;
+  adminSession=null;
+  closeCustomerAccount();
+  closeModal("adminModal");
+  await refreshCustomerAccount();
+  const msg=document.getElementById("customerAccountMessage");
+  if(msg)msg.textContent="You have been signed out successfully.";
+ }catch(e){
+  alert("Could not sign out: "+(e.message||"Unknown error"));
+ }
 }
 async function loadBusinessRules(){
  if(!adminSession)return;
