@@ -21,23 +21,20 @@ footer{background:#0c0c0c;color:#fff;padding:35px max(6vw,20px);display:flex;jus
 .cart-fab{position:fixed;right:18px;bottom:18px;z-index:6;box-shadow:0 5px 22px #0003}
 .modal{display:none;position:fixed;inset:0;background:#0009;z-index:10;align-items:center;justify-content:center;padding:14px}.modal.show{display:flex}.panel{background:white;border-radius:12px;width:min(680px,100%);max-height:90vh;overflow:auto;padding:22px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.close{border:0;background:#eee;border-radius:50%;width:34px;height:34px}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:13px;font-weight:700}.field input,.field textarea,.field select{border:1px solid #ccc;border-radius:5px;padding:11px;width:100%}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}.admin-tabs{display:flex;gap:8px;margin:15px 0}.admin-tabs button{background:#eee;border:0;padding:9px 12px;border-radius:4px}.admin-tabs button.active{background:#111;color:white}.orders-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.orders-toolbar select,.orders-toolbar input{padding:10px;border:1px solid #ccc;border-radius:5px;min-width:150px;flex:1}.order-card{border:1px solid #e6e6e6;border-radius:9px;padding:14px;margin:10px 0;background:#fff}.order-card-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.order-card p{margin:7px 0;color:#555;font-size:13px;line-height:1.5}.order-card select{padding:9px;border:1px solid #ccc;border-radius:5px}.status-pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#f2f2f2;font-size:11px;font-weight:700;text-transform:capitalize}.notice{background:#fff5e8;border-left:4px solid #d88a24;padding:12px;font-size:13px;line-height:1.5;margin:12px 0}.muted{color:#777;font-size:13px}.admin-list{display:grid;gap:8px}.inventory-summary{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.inventory-summary span{background:#f7f5f4;border:1px solid #eee;border-radius:7px;padding:10px 12px;font-size:13px}.stock-low{color:#b42318;font-weight:700}.stock-ok{color:#167647;font-weight:700}.admin-row{border:1px solid #eee;padding:10px;border-radius:7px;display:flex;justify-content:space-between;align-items:center;gap:8px}.admin-row small{color:#777}.cart-line{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #eee;padding:10px 0}.reviews-wrap{max-width:1000px;margin:auto;display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1fr);gap:24px}.review-card{border:1px solid var(--line);border-radius:8px;padding:14px;margin:10px 0}.review-stars{color:#d88a24;letter-spacing:2px;font-size:18px}.review-form{background:var(--soft);padding:18px;border-radius:10px}.review-form input,.review-form textarea,.review-form select{width:100%;padding:11px;border:1px solid #ccc;border-radius:5px}.review-admin-actions{display:flex;gap:8px;flex-wrap:wrap}.track-panel{max-width:760px;margin:auto;padding:22px;background:var(--soft);border:1px solid var(--line);border-radius:10px}.track-result{background:#fff;border:1px solid var(--line);border-radius:9px;padding:16px;margin-top:14px}.track-result h3{margin:0 0 8px}.track-items{padding-left:20px;color:#555;line-height:1.7}.track-progress{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.track-step{flex:1;min-width:100px;text-align:center;padding:10px 8px;border-radius:7px;background:#eee;color:#666;font-size:12px;font-weight:700;text-transform:capitalize}.track-step.done{background:#e8f5ed;color:#17663b}.track-step.current{background:#c9232c;color:#fff}.track-status-note{font-size:13px;color:#555;line-height:1.5}.estimate-panel{max-width:900px;margin:auto;padding:22px;background:var(--soft);border:1px solid var(--line);border-radius:10px}.estimate-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.estimate-item{background:#fff;border:1px solid #e6e6e6;border-radius:8px;padding:12px;display:grid;grid-template-columns:1fr 100px;gap:8px;align-items:center}.estimate-item input{width:100%;padding:9px;border:1px solid #ccc;border-radius:5px}.estimate-total{font-size:22px;font-weight:800;color:#b4232c;margin:15px 0}.estimate-actions{display:flex;gap:9px;flex-wrap:wrap}.admin-estimate-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}@media(max-width:600px){.estimate-menu{grid-template-columns:1fr}}
 @media(max-width:760px){.reviews-wrap{grid-template-columns:1fr}}
-@media(max-width:760px){nav{gap:12px}.menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.about{grid-template-columns:1fr}.hero{min-height:390px}}
+@media(max-width:760px){nav{gap:12px}nav a:not(.order-link){display:none}.menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.about{grid-template-columns:1fr}.hero{min-height:390px}}
 @media(max-width:480px){.menu-grid{grid-template-columns:1fr}.item img{height:210px}.brand{font-size:17px}.brand-logo{height:50px;max-width:145px}header{padding:12px}.hero h1{font-size:43px}section{padding-top:48px;padding-bottom:48px}}
 
-/* Separate customer service pages */
-.site-nav{display:flex;align-items:center;justify-content:flex-end;gap:clamp(10px,1.5vw,22px);flex-wrap:wrap}
-.site-nav a{white-space:nowrap;font-weight:600}
+/* Separate customer service views */
+main > section[hidden]{display:none!important}
+.site-nav{display:flex;align-items:center;justify-content:flex-end;gap:clamp(10px,1.4vw,20px);flex-wrap:nowrap}
+.site-nav a[data-page-link]{display:inline-flex!important;align-items:center;white-space:nowrap;font-weight:700}
 .site-nav a[data-page-link].active{color:var(--red);text-decoration:underline;text-underline-offset:6px}
-body.single-service-page main>section{display:none!important}
-body.single-service-page main>section.active-service-page{display:block!important;min-height:calc(100vh - 150px)}
-@media(max-width:900px){
- header{align-items:center;gap:14px;flex-wrap:wrap}
- .site-nav{width:100%;justify-content:center;gap:10px 16px}
- .site-nav a{font-size:13px}
-}
-@media(max-width:520px){
- .site-nav{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;padding:5px 0 9px;white-space:nowrap;max-width:100%;scrollbar-width:thin}.site-nav a{display:inline-flex!important;flex:0 0 auto}.site-nav .btn{flex:0 0 auto}
- .site-nav .btn{flex:0 0 auto;padding:10px 12px}
+@media(max-width:760px){
+ header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+ .site-nav{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:nowrap;overflow-x:auto;padding:7px 0 5px}
+ .site-nav a[data-page-link]{display:inline-flex!important;flex:0 0 auto;font-size:13px}
+ .site-nav a:not([data-page-link]){display:none!important}
+ .site-nav .btn{display:inline-flex!important;flex:0 0 auto;padding:9px 11px;font-size:12px}
 }
 
 </style>
@@ -60,7 +57,17 @@ body.single-service-page main>section.active-service-page{display:block!importan
 <div class="estimate-total" id="estimateTotal">Estimated total: GH₵0.00</div>
 <div class="field"><label for="eventNotes">Additional requirements (optional)</label><textarea id="eventNotes" rows="3" maxlength="1000" placeholder="Delivery, serving arrangements, special requests…"></textarea></div>
 <div class="estimate-actions"><button class="btn primary" type="button" onclick="downloadEventEstimate()">Download instant estimate PDF</button><button class="btn dark" type="submit" id="submitEstimateButton">Send to Lynn’s Moreish for confirmation</button></div><p class="muted" id="eventEstimateMessage" aria-live="polite">Your instant estimate is not a confirmed booking. Our team will review your request and confirm the final quotation.</p>
-</form></div></section>
+</form></div>
+<div class="estimate-panel" style="margin-top:22px">
+ <h3>Check your event quotation</h3>
+ <p class="muted">Enter your event reference and the phone number used when submitting the request to view its latest status and quotation.</p>
+ <form id="eventQuoteLookupForm" onsubmit="lookupEventQuotation(event)">
+  <div class="row"><div class="field"><label for="lookupEventReference">Event reference</label><input id="lookupEventReference" required maxlength="30" placeholder="e.g. EVT-4"></div>
+  <div class="field"><label for="lookupEventPhone">Phone number used for the request</label><input id="lookupEventPhone" type="tel" required maxlength="30" placeholder="Your event request phone number"></div></div>
+  <button class="btn primary" id="lookupEventButton" type="submit">Check quotation</button>
+  <p class="muted" id="eventQuoteLookupMessage" aria-live="polite"></p>
+ </form><div id="eventQuoteLookupResult" aria-live="polite"></div>
+</div></section>
 <section id="reviews"><div class="section-head"><span class="kicker">CUSTOMER EXPERIENCES</span><h2>What Our Customers Say</h2><p>Your feedback helps us serve you better. Share your experience with Lynn’s Moreish.</p></div><div class="reviews-wrap"><div><div id="publicReviews"><p class="muted">Loading customer reviews…</p></div></div><form class="review-form" id="reviewForm" onsubmit="submitCustomerReview(event)"><h3>Leave a review</h3><p class="muted">Reviews are checked by our team before they appear publicly.</p><div class="field"><label for="reviewName">Your name</label><input id="reviewName" maxlength="80" required placeholder="Enter your name"></div><div class="field"><label for="reviewRating">Your rating</label><select id="reviewRating" required><option value="">Choose a rating</option><option value="5">★★★★★ — Excellent</option><option value="4">★★★★☆ — Very good</option><option value="3">★★★☆☆ — Good</option><option value="2">★★☆☆☆ — Fair</option><option value="1">★☆☆☆☆ — Poor</option></select></div><div class="field"><label for="reviewComment">Your review</label><textarea id="reviewComment" rows="4" maxlength="1000" required placeholder="Tell us about your experience"></textarea></div><button class="btn primary" id="submitReviewButton" type="submit">Submit review</button><p class="muted" id="reviewFormMessage" aria-live="polite"></p></form></div></section>
 <section class="about" id="about"><img src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1000&q=85" alt="Freshly prepared meal"><div><div class="kicker">A LITTLE ABOUT US</div><h2>More than a meal.</h2><p>At Lynn's Moreish, we believe good food brings people together. We prepare satisfying meals with care, flavour and attention to detail.</p><p><strong>Visit or order from Afienya.</strong></p><a href="#contact"><button class="btn primary">GET IN TOUCH</button></a></div></section>
 <section class="order-strip" id="contact"><div class="kicker">LET'S MAKE YOU SOMETHING DELICIOUS</div><h2>Ready to order?</h2><p>Place your order online and send it to us on WhatsApp.<br>We're happy to hear from you.</p><button class="btn primary" onclick="openCart()">START YOUR ORDER</button><p id="contactDetails">Afienya, Ghana · Opening hours to be added</p></section>
@@ -341,6 +348,19 @@ function downloadEventEstimate(){const lines=getEstimateLines();if(!lines.length
 async function submitEventEstimate(event){event.preventDefault();const lines=getEstimateLines();if(!lines.length){alert("Please select at least one menu item and quantity.");return}const customer_name=document.getElementById("eventCustomerName").value.trim(),customer_phone=document.getElementById("eventPhone").value.trim(),event_type=document.getElementById("eventType").value,event_date=document.getElementById("eventDate").value,event_location=document.getElementById("eventLocation").value.trim(),guest_count=Number(document.getElementById("eventGuests").value),notes=document.getElementById("eventNotes").value.trim(),instant_estimate=lines.reduce((a,x)=>a+x.line_total,0);if(!customer_name||!customer_phone||!event_type||!event_date||!event_location||!Number.isInteger(guest_count)||guest_count<1){alert("Please complete all required event details.");return}const btn=document.getElementById("submitEstimateButton"),msg=document.getElementById("eventEstimateMessage");btn.disabled=true;btn.textContent="Sending request…";try{const {data,error}=await db.from("event_estimates").insert({customer_name,customer_phone,event_type,event_date,event_location,guest_count,items:lines,instant_estimate,notes}).select("id").single();if(error)throw error;msg.textContent="Your estimate request has been sent to Lynn’s Moreish. Reference: EVT-"+data.id+". Our team will review it and contact you with the confirmed quotation.";btn.textContent="Request sent";}catch(e){console.error(e);msg.textContent="We could not send your request. Please try again or contact Lynn’s Moreish.";btn.disabled=false;btn.textContent="Send to Lynn’s Moreish for confirmation"}}
 let lastTrackedOrder=null;
 function downloadOrderInvoice(){const data=lastTrackedOrder;if(!data)return alert("Track an order first.");const items=Array.isArray(data.items)?data.items:[];const lines=items.map(x=>({item_name:x.item_name||"Meal",quantity:Number(x.quantity||1),unit_price:Number(x.unit_price||0),line_total:Number(x.unit_price||0)*Number(x.quantity||1)}));const details=[["Invoice / order number",data.order_number],["Customer",data.customer_name],["Order date",data.created_at?new Date(data.created_at).toLocaleString():"—"],["Order status",data.status],["Payment status",data.payment_status||"Not provided"]];openPrintDocument(estimateDocumentHtml("Customer Order Invoice",details,lines,Number(data.total||0),"This invoice reflects the order details stored by Lynn’s Moreish. Payment status is shown as recorded in the order system."))}
+async function lookupEventQuotation(event){
+ event.preventDefault();const button=document.getElementById("lookupEventButton"),message=document.getElementById("eventQuoteLookupMessage"),result=document.getElementById("eventQuoteLookupResult");
+ const reference=document.getElementById("lookupEventReference").value.trim().toUpperCase().replace(/^EVT[-\s]*/,""),phone=document.getElementById("lookupEventPhone").value.trim();
+ if(!/^\d+$/.test(reference)||!phone){message.textContent="Enter a valid event reference (for example EVT-4) and your phone number.";return}
+ button.disabled=true;button.textContent="Checking…";message.textContent="";result.innerHTML="";
+ try{const {data,error}=await db.rpc("get_customer_event_quote",{p_event_id:Number(reference),p_customer_phone:phone});if(error)throw error;
+  if(!data){message.textContent="We could not find a request matching that reference and phone number. Please check the details and try again.";return}
+  const status=String(data.status||"pending").toLowerCase(),quote=data.final_quote==null?null:Number(data.final_quote);
+  result.innerHTML=`<article class="order-card" style="margin-top:14px"><div class="order-card-head"><div><strong>EVT-${Number(data.id)} · ${esc(data.customer_name)}</strong><p>${esc(data.event_type)} · ${esc(data.event_date)} · ${Number(data.guest_count)} guests</p></div><span class="status-pill">${esc(status)}</span></div><p><strong>Event location:</strong> ${esc(data.event_location)}<br><strong>Instant estimate:</strong> ${money(data.instant_estimate)}<br><strong>Final quotation:</strong> ${quote===null?"Not yet available":money(quote)}</p>${data.admin_notes?`<p><strong>Message from Lynn’s Moreish:</strong> ${esc(data.admin_notes)}</p>`:""}${status==="revised"?'<p><strong>Your quotation has been revised.</strong> Please contact Lynn’s Moreish to discuss or accept it.</p>':status==="confirmed"?'<p><strong>Your quotation is confirmed.</strong> Please contact our team for the next booking steps.</p>':status==="declined"?'<p>Our team is unable to accept this request. Please contact us if you need assistance.</p>':'<p>Your request is still being reviewed. Please check again later.</p>'}</article>`;
+  message.textContent="Event request found.";
+ }catch(e){console.error(e);message.textContent="We could not check the quotation right now. Please try again later."}
+ finally{button.disabled=false;button.textContent="Check quotation"}
+}
 async function loadAdminEstimates(){const host=document.getElementById("adminEstimates");if(!host)return;if(!adminSession){host.innerHTML='<p class="muted">Please sign in again to manage event estimates.</p>';return}host.innerHTML='<p class="muted">Loading event requests…</p>';try{const {data,error}=await db.from("event_estimates").select("id,customer_name,customer_phone,event_type,event_date,event_location,guest_count,items,instant_estimate,final_quote,status,notes,admin_notes,created_at").order("created_at",{ascending:false}).limit(100);if(error)throw error;host.innerHTML=data?.length?data.map(r=>`<article class="order-card"><div class="order-card-head"><div><strong>EVT-${r.id} · ${esc(r.customer_name)}</strong><p>${esc(r.event_type)} · ${esc(r.event_date)} · ${Number(r.guest_count)} guests</p></div><span class="status-pill">${esc(r.status)}</span></div><p><strong>Phone:</strong> ${esc(r.customer_phone)}<br><strong>Location:</strong> ${esc(r.event_location)}<br><strong>Instant estimate:</strong> ${money(r.instant_estimate)}<br><strong>Items:</strong> ${(Array.isArray(r.items)?r.items:[]).map(x=>`${esc(x.item_name)} × ${Number(x.quantity)}`).join(", ")}</p>${r.notes?`<p><strong>Customer notes:</strong> ${esc(r.notes)}</p>`:""}<div class="field"><label>Final quotation (GH₵)</label><input type="number" min="0" step="0.01" id="finalQuote${r.id}" value="${r.final_quote==null?Number(r.instant_estimate):Number(r.final_quote)}"></div><div class="field"><label>Admin notes</label><input id="adminEstimateNotes${r.id}" maxlength="1000" value="${esc(r.admin_notes||"")}" placeholder="Optional note for customer"></div><div class="admin-estimate-actions"><button class="btn primary" onclick="saveEventEstimate(${r.id},'confirmed')">Confirm quotation</button><button class="btn outline" onclick="saveEventEstimate(${r.id},'revised')">Send revised quotation</button><button class="btn outline" onclick="saveEventEstimate(${r.id},'declined')">Decline</button></div></article>`).join(""):'<p class="muted">No event estimate requests yet.</p>'}catch(e){console.error(e);host.innerHTML=`<p class="muted">Could not load event estimates: ${esc(e.message||"Check the event_estimates table and admin permissions.")}</p>`}}
 async function saveEventEstimate(id,status){if(!adminSession)return alert("Please sign in again.");const final_quote=Number(document.getElementById("finalQuote"+id).value),admin_notes=document.getElementById("adminEstimateNotes"+id).value.trim();if(status!=="declined"&&(!Number.isFinite(final_quote)||final_quote<0))return alert("Enter a valid final quotation.");try{const {error}=await db.from("event_estimates").update({status,final_quote:status==="declined"?null:final_quote,admin_notes}).eq("id",id);if(error)throw error;await loadAdminEstimates();alert("Event estimate updated.")}catch(e){alert("Could not update estimate: "+(e.message||"Unknown error"))}}
 
@@ -432,20 +452,29 @@ async function setReviewStatus(id,status){if(!adminSession)return alert("Please 
 renderMenu();loadLiveMenu().then(renderEstimateMenu);loadSiteSettings();loadPublicReviews();updateCart();applySiteSettings();
 </script>
 
-<script>
+<script id="customer-page-router">
 (function(){
- const servicePages=new Set(["track-order","event-estimate","reviews"]);
- function showCustomerPage(){
-  const raw=(location.hash||"").replace(/^#/,"").split("?")[0];
-  const page=raw==="track"?"track-order":raw;
-  const activePage=servicePages.has(page);
-  document.body.classList.toggle("single-service-page",activePage);
-  document.querySelectorAll("main>section").forEach(section=>section.classList.toggle("active-service-page",activePage&&section.id===page));
-  document.querySelectorAll(".site-nav [data-page-link]").forEach(link=>{const active=activePage&&link.dataset.pageLink===page;link.classList.toggle("active",active);if(active)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current");});
-  if(activePage)window.scrollTo({top:0,behavior:"instant"});
- }
- window.addEventListener("hashchange",showCustomerPage);
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",showCustomerPage);else showCustomerPage();
+  const pageIds = new Set(["track-order", "event-estimate", "reviews"]);
+  function renderCustomerPage(){
+    const hash = (window.location.hash || "").replace(/^#/, "").split("?")[0];
+    const page = hash === "track" ? "track-order" : hash;
+    const isService = pageIds.has(page);
+    document.querySelectorAll("main > section").forEach(section => {
+      const service = pageIds.has(section.id);
+      section.hidden = isService ? section.id !== page : service;
+      section.classList.toggle("active-service-page", isService && section.id === page);
+    });
+    document.querySelectorAll(".site-nav [data-page-link]").forEach(link => {
+      const active = isService && link.getAttribute("data-page-link") === page;
+      link.classList.toggle("active", active);
+      if(active) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+    window.scrollTo(0,0);
+  }
+  window.addEventListener("hashchange", renderCustomerPage);
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", renderCustomerPage);
+  else renderCustomerPage();
 })();
 </script>
 </body></html>
