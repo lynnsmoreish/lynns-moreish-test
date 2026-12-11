@@ -84,7 +84,7 @@ main > section[hidden]{display:none!important}
 <div id="inventoryTab" style="display:none"><div class="row" style="align-items:center"><h3>Inventory & stock</h3><button class="btn primary" onclick="newInventoryItem()">+ Add stock item</button></div><p class="muted">Record ingredients and packaging, monitor quantities and identify items that need reordering.</p><div class="admin-tabs" style="margin-top:10px"><button class="active" id="stockSectionBtn" onclick="showInventorySection('stock',this)">Stock</button><button id="recipeSectionBtn" onclick="showInventorySection('recipes',this)">Recipes</button></div><section id="stockSection"><div class="inventory-summary" id="inventorySummary"></div><div class="orders-toolbar"><input id="inventorySearch" placeholder="Search inventory item" oninput="renderInventory()"><select id="inventoryFilter" onchange="renderInventory()"><option value="all">All items</option><option value="low">Low stock</option><option value="inactive">Inactive</option></select><button class="btn outline" onclick="loadInventory()">Refresh</button></div><div id="inventoryList" class="admin-list"><p class="muted">Open Inventory to load stock records.</p></div><div id="inventoryEdit"></div></section><section id="recipesSection" style="display:none"><p class="muted">Set the ingredients and quantities used to prepare each menu item. Quantities are recorded for the batch size shown. You can edit them at any time.</p><div class="field"><label>Menu item</label><select id="recipeMenuSelect" onchange="loadSelectedRecipe()"><option value="">Choose a menu item</option></select></div><div class="row"><div class="field"><label>Batch size (servings)</label><input id="recipeBatchSize" type="number" min="1" max="1000" step="1" value="10"></div><div class="field" style="justify-content:end"><button class="btn outline" onclick="addRecipeRow()">+ Add ingredient</button></div></div><div id="recipeRows"><p class="muted">Choose a menu item to view or create its recipe.</p></div><button class="btn primary" id="saveRecipeButton" onclick="saveSelectedRecipe()" disabled>Save recipe</button><p class="muted" id="recipeMessage">Recipes are saved separately from stock. Automatic stock deductions will be enabled only after recipe testing.</p></section></div>
 <div id="reviewsTab" style="display:none"><div class="row"><h3>Customer reviews</h3><button class="btn outline" onclick="loadAdminReviews()">Refresh</button></div><p class="muted">Approve reviews to show them on the website, or hide them from public view.</p><div id="adminReviews"><p class="muted">Open Reviews to load customer feedback.</p></div></div>
 <div id="estimatesTab" style="display:none"><div class="row"><h3>Event estimate requests</h3><button class="btn outline" onclick="loadAdminEstimates()">Refresh</button></div><p class="muted">Review instant estimates, adjust the final quotation and confirm requests.</p><div id="adminEstimates"><p class="muted">Open Event Estimates to load requests.</p></div></div>
-<div id="settingsTab" style="display:none"><div class="field"><label>WhatsApp number (include country code, no + or spaces)</label><input id="waNumber" placeholder="233XXXXXXXXX"></div><div class="field"><label>Opening hours</label><input id="hours" placeholder="e.g. Mon–Sat, 9am–8pm"></div><div class="field"><label>Location</label><input id="location" value="Afienya, Ghana"></div><button class="btn primary" id="saveSettingsButton" onclick="saveSettings()">Save settings</button><p class="muted">These settings are saved to your shared Supabase database.</p></div>
+<div id="settingsTab" style="display:none"><h3>Contact details</h3><div class="field"><label>WhatsApp number (include country code, no + or spaces)</label><input id="waNumber" placeholder="233XXXXXXXXX"></div><div class="field"><label>Other contact phone number</label><input id="contactPhone" placeholder="e.g. 0536936449"></div><div class="field"><label>Opening hours</label><input id="hours" placeholder="e.g. Mon–Sat, 9am–8pm"></div><div class="field"><label>Business location</label><input id="location" value="Afienya, Ghana"></div><hr><h3>Branding and website appearance</h3><p class="muted">Paste public image URLs for your logo and hero background image. The image must be hosted online and accessible to visitors.</p><div class="field"><label>Logo image URL</label><input id="logoUrl" type="url" placeholder="https://.../logo.png"></div><div class="field"><label>Our Story heading</label><input id="storyTitle" maxlength="100" placeholder="More than a meal."></div><div class="field"><label>Our Story text</label><textarea id="storyText" rows="4" maxlength="1200" placeholder="Tell customers about Lynn’s Moreish..."></textarea></div><div class="field"><label>Hero background image URL</label><input id="heroImageUrl" type="url" placeholder="https://.../background.jpg"></div><div class="row"><div class="field"><label>Brand / button colour</label><input id="brandColor" type="color" value="#c9232c"></div><div class="field"><label>Page background colour</label><input id="pageColor" type="color" value="#ffffff"></div></div><button class="btn primary" id="saveSettingsButton" onclick="saveSettings()">Save website settings</button><p class="muted">Changes are saved in Supabase and applied to the public website.</p></div>
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -98,7 +98,7 @@ const starter=[
 ];
 let menu=starter.slice();
 let adminSession=null;
-let settings={wa:"233557871761",hours:"Monday - Saturday, 9:00 AM - 9:00 PM",location:"Afienya, Ghana"};
+let settings={wa:"233557871761",phone:"053 693 6449",hours:"Monday - Saturday, 9:00 AM - 9:00 PM",location:"Afienya, Ghana",logo_url:"",story_title:"More than a meal.",story_text:"At Lynn's Moreish, we believe good food brings people together. We prepare satisfying meals with care, flavour and attention to detail.",hero_image_url:"",brand_color:"#c9232c",page_color:"#ffffff"};
 let cart=[];
 const money=n=>"GH₵"+Number(n).toFixed(2);
 function saveMenu(){renderMenu();renderAdmin()}
@@ -391,29 +391,39 @@ async function updateOrderStatus(id){
 
 function applySiteSettings(){
  document.getElementById("contactDetails").textContent=settings.location+" · "+(settings.hours||"Opening hours to be added");
- document.getElementById("footerPhone").textContent=settings.wa?"WhatsApp: "+settings.wa+" · Also: 053 693 6449":"WhatsApp number to be added in Settings";
+ document.getElementById("footerPhone").textContent=settings.wa?"WhatsApp: "+settings.wa+" · Also: "+(settings.phone||"053 693 6449"):"WhatsApp number to be added in Settings";
+ const logos=document.querySelectorAll(".brand-logo,.footer-logo");
+ if(settings.logo_url)logos.forEach(img=>img.src=settings.logo_url);
+ const storyTitle=document.querySelector("#about h2"),storyText=document.querySelector("#about div p");
+ if(storyTitle)storyTitle.textContent=settings.story_title||"More than a meal.";
+ if(storyText)storyText.textContent=settings.story_text||"At Lynn's Moreish, we believe good food brings people together.";
+ document.documentElement.style.setProperty("--red",settings.brand_color||"#c9232c");
+ document.documentElement.style.setProperty("--paper",settings.page_color||"#ffffff");
+ document.body.style.backgroundColor=settings.page_color||"#ffffff";
+ const hero=document.querySelector(".hero");
+ if(hero&&settings.hero_image_url)hero.style.backgroundImage=`linear-gradient(110deg,rgba(0,0,0,.78),rgba(0,0,0,.38)),url("${settings.hero_image_url.replace(/"/g,'%22')}")`;
 }
 async function loadSiteSettings(){
  try{
-  const {data,error}=await db.from("site_settings").select("id,whatsapp_number,opening_hours,location").eq("id",1).maybeSingle();
+  const {data,error}=await db.from("site_settings").select("id,whatsapp_number,opening_hours,location,contact_phone,logo_url,story_title,story_text,hero_image_url,brand_color,page_color").eq("id",1).maybeSingle();
   if(error)throw error;
-  if(data){settings={wa:String(data.whatsapp_number||""),hours:data.opening_hours||"",location:data.location||"Afienya, Ghana"};}
+  if(data){settings={...settings,wa:String(data.whatsapp_number||settings.wa),phone:data.contact_phone||settings.phone,hours:data.opening_hours||settings.hours,location:data.location||settings.location,logo_url:data.logo_url||"",story_title:data.story_title||settings.story_title,story_text:data.story_text||settings.story_text,hero_image_url:data.hero_image_url||"",brand_color:data.brand_color||"#c9232c",page_color:data.page_color||"#ffffff"};}
   applySiteSettings();
-  const wa=document.getElementById("waNumber"),hours=document.getElementById("hours"),loc=document.getElementById("location");
-  if(wa)wa.value=settings.wa;if(hours)hours.value=settings.hours;if(loc)loc.value=settings.location;
+  const fields={waNumber:settings.wa,contactPhone:settings.phone,hours:settings.hours,location:settings.location,logoUrl:settings.logo_url,storyTitle:settings.story_title,storyText:settings.story_text,heroImageUrl:settings.hero_image_url,brandColor:settings.brand_color,pageColor:settings.page_color};
+  Object.entries(fields).forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.value=value||"";});
  }catch(e){console.error("Could not load website settings from Supabase:",e);}
 }
 async function saveSettings(){
  if(!adminSession){alert("Please sign in again before saving settings.");return;}
- const next={wa:document.getElementById("waNumber").value.replace(/\D/g,""),hours:document.getElementById("hours").value.trim(),location:document.getElementById("location").value.trim()};
- if(!next.wa||!next.hours||!next.location){alert("Please complete the WhatsApp number, opening hours and location.");return;}
+ const next={wa:document.getElementById("waNumber").value.replace(/\D/g,""),phone:document.getElementById("contactPhone").value.trim(),hours:document.getElementById("hours").value.trim(),location:document.getElementById("location").value.trim(),logo_url:document.getElementById("logoUrl").value.trim(),story_title:document.getElementById("storyTitle").value.trim(),story_text:document.getElementById("storyText").value.trim(),hero_image_url:document.getElementById("heroImageUrl").value.trim(),brand_color:document.getElementById("brandColor").value,page_color:document.getElementById("pageColor").value};
+ if(!next.wa||!next.hours||!next.location||!next.story_title||!next.story_text){alert("Please complete WhatsApp, opening hours, location and Our Story fields.");return;}
+ for(const field of ["logo_url","hero_image_url"]){if(next[field]&&!/^https?:\/\//i.test(next[field])){alert("Please use a full public image URL beginning with https:// or http://.");return;}}
  const button=document.getElementById("saveSettingsButton"),original=button.textContent;button.disabled=true;button.textContent="Saving…";
  try{
-  const {error}=await db.from("site_settings").upsert({id:1,whatsapp_number:next.wa,opening_hours:next.hours,location:next.location,updated_at:new Date().toISOString()},{onConflict:"id"});
+  const {error}=await db.from("site_settings").upsert({id:1,whatsapp_number:next.wa,contact_phone:next.phone,opening_hours:next.hours,location:next.location,logo_url:next.logo_url||null,story_title:next.story_title,story_text:next.story_text,hero_image_url:next.hero_image_url||null,brand_color:next.brand_color,page_color:next.page_color,updated_at:new Date().toISOString()},{onConflict:"id"});
   if(error)throw error;
-  settings=next;applySiteSettings();
-  alert("Settings saved to your shared Supabase database.");
- }catch(e){console.error(e);alert("Could not save settings to Supabase: "+(e.message||"Unknown error"));}
+  settings=next;applySiteSettings();alert("Website appearance and contact settings saved successfully.");
+ }catch(e){console.error(e);alert("Could not save settings to Supabase: "+(e.message||"Unknown error")+". Please run the appearance settings SQL first.");}
  finally{button.disabled=false;button.textContent=original;}
 }
 async function loadLiveMenu(){
