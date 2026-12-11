@@ -260,8 +260,7 @@ async function customerSignIn(){
  try{
   const {error}=await db.auth.signInWithPassword({email,password});
   if(error)throw error;
-  // Keep this action in the customer area. Admin access is opened only
-  // through Manage Website, so one sign-in button never changes destinations.
+  // Customer sign-in always stays in My Account. Admin access is a separate flow.
   await refreshCustomerAccount();
  }catch(e){message.textContent=e.message||"Sign-in failed. Please try again.";}
 }
@@ -288,45 +287,43 @@ async function customerSignUp(){
  }catch(e){message.textContent=e.message||"Could not create your account. Please try again.";}
 }
 async function customerSignOut(){
- try{
-  const {data:{session},error:sessionError}=await db.auth.getSession();
-  if(sessionError)throw sessionError;
-  if(session){
-   // If this identity is also an administrator, close only My Account.
-   // Keep the shared Supabase session so the admin dashboard stays signed in.
-   const {data:adminRecord,error:adminCheckError}=await db.from("admin_users").select("user_id").eq("user_id",session.user.id).maybeSingle();
-   if(adminCheckError)throw adminCheckError;
-   if(adminRecord){closeCustomerAccount();return;}
-  }
-  const {error}=await db.auth.signOut();
-  if(error)throw error;
-  await refreshCustomerAccount();
- }catch(e){alert(e.message||"Could not sign out.");}
+ try{const {error}=await db.auth.signOut();if(error)throw error;await refreshCustomerAccount();}
+ catch(e){alert(e.message||"Could not sign out.");}
 }
 
 async function openAdmin(){
+ // Never reuse a customer session as an administrator session. Supabase auth is
+ // shared on this page, so switch accounts cleanly before showing admin login.
  const {data:{session}}=await db.auth.getSession();
- if(!session){document.getElementById("loginError").textContent="";document.getElementById("loginModal").classList.add("show");return;}
- const {data:adminRecord,error}=await db.from("admin_users").select("user_id").eq("user_id",session.user.id).maybeSingle();
- if(error||!adminRecord){
-  alert("This account is not authorised to manage the website. Please sign in with an administrator account.");
-  await db.auth.signOut();
-  return;
+ if(session){
+  const {data:adminRecord,error}=await db.from("admin_users").select("user_id").eq("user_id",session.user.id).maybeSingle();
+  if(error){
+   document.getElementById("loginError").textContent="Could not verify administrator access. Please try again.";
+   return;
+  }
+  if(!adminRecord){
+   await db.auth.signOut();
+   await refreshCustomerAccount();
+  }else{
+   adminSession=session;
+   closeCustomerAccount();
+   closeModal("loginModal");
+   document.getElementById("adminModal").classList.add("show");
+   document.getElementById("waNumber").value=settings.wa;
+   document.getElementById("hours").value=settings.hours;
+   document.getElementById("location").value=settings.location;
+   try{await loadAdminMenu();}catch(e){console.error("Admin menu load:",e);}
+   try{await loadSiteSettings();}catch(e){console.error("Site settings load:",e);}
+   try{await loadAdminOrders();}catch(e){console.error("Admin orders load:",e);}
+   try{await loadBusinessRules();}catch(e){console.error("Business rules load:",e);}
+   return;
+  }
  }
- adminSession=session;
- closeCustomerAccount();
- closeModal("loginModal");
- document.getElementById("adminModal").classList.add("show");
- document.getElementById("waNumber").value=settings.wa;
- document.getElementById("hours").value=settings.hours;
- document.getElementById("location").value=settings.location;
- // Show the admin panel immediately; a slow or unavailable data request must not
- // leave the administrator looking at a blank page.
- try{await loadAdminMenu();}catch(e){console.error("Admin menu load:",e);}
- try{await loadSiteSettings();}catch(e){console.error("Site settings load:",e);}
- try{await loadAdminOrders();}catch(e){console.error("Admin orders load:",e);}
- try{await loadBusinessRules();}catch(e){console.error("Business rules load:",e);}
+ document.getElementById("loginError").textContent="";
+ document.getElementById("loginModal").classList.add("show");
+ return;
 }
+
 async function sendPasswordRecovery(){
  const email=document.getElementById("adminEmail").value.trim();
  const errorEl=document.getElementById("loginError");
