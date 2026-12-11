@@ -184,25 +184,18 @@ async function sendOrder(){
  finally{button.disabled=false;button.textContent=originalText}
 }
 async function openAdmin(){
- // This entry point is ONLY for opening the administrator login form.
- // Never treat an existing customer session as an administrator session.
+ // Always show the administrator sign-in form; never treat a customer session as admin.
  document.getElementById("loginError").textContent="";
  document.getElementById("adminEmail").value="";
  document.getElementById("adminPassword").value="";
  document.getElementById("loginModal").classList.add("show");
 }
 async function showAdminDashboard(session){
- // Called only after signInAdmin has authenticated and verified admin_users.
- if(!session || !session.user){throw new Error("Please sign in with your administrator account.");}
+ if(!session || !session.user)throw new Error("Please sign in with your administrator account.");
  adminSession=session;
- await loadAdminMenu();
- await loadSiteSettings();
- await loadAdminOrders();
- await loadBusinessRules();
+ await loadAdminMenu();await loadSiteSettings();await loadAdminOrders();await loadBusinessRules();
  document.getElementById("adminModal").classList.add("show");
- document.getElementById("waNumber").value=settings.wa;
- document.getElementById("hours").value=settings.hours;
- document.getElementById("location").value=settings.location;
+ document.getElementById("waNumber").value=settings.wa;document.getElementById("hours").value=settings.hours;document.getElementById("location").value=settings.location;
 }
 async function sendPasswordRecovery(){
  const email=document.getElementById("adminEmail").value.trim();
@@ -398,8 +391,7 @@ async function trackCustomerOrder(event){
 function getEstimateLines(){return Array.from(document.querySelectorAll("[data-estimate-id]")).map(input=>{const item=menu.find(x=>x.id===Number(input.dataset.estimateId));const quantity=Math.max(0,Math.floor(Number(input.value)||0));return item&&quantity?{menu_item_id:item.id,item_name:item.name,quantity,unit_price:Number(item.price),line_total:quantity*Number(item.price)}:null}).filter(Boolean)}
 function renderEstimateMenu(){const host=document.getElementById("estimateMenu");if(!host)return;host.innerHTML=menu.filter(x=>x.available!==false).map(x=>`<label class="estimate-item"><span><strong>${esc(x.name)}</strong><br><small class="muted">${money(x.price)} per portion</small></span><input type="number" min="0" max="10000" step="1" value="0" aria-label="Quantity of ${esc(x.name)}" data-estimate-id="${x.id}" oninput="updateEstimateTotal()"></label>`).join("")||'<p class="muted">Menu items are not available right now.</p>';updateEstimateTotal()}
 function updateEstimateTotal(){const total=getEstimateLines().reduce((sum,x)=>sum+x.line_total,0);const el=document.getElementById("estimateTotal");if(el)el.textContent="Estimated total: "+money(total);return total}
-function estimateDocumentHtml(title,details,lines,total,disclaimer){return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:Arial,sans-serif;color:#222;padding:32px;max-width:800px;margin:auto}h1{color:#b4232c;margin-bottom:4px}.muted{color:#666;font-size:13px}.meta{line-height:1.8;margin:22px 0}table{width:100%;border-collapse:collapse;margin:20px 0}th,td{border-bottom:1px solid #ddd;padding:10px;text-align:left}th{background:#f5f2f0}.total{text-align:right;font-size:20px;font-weight:bold;margin-top:18px}.note{margin-top:28px;padding:14px;background:#fff5e8;border-left:4px solid #d88a24;font-size:13px}footer{margin-top:35px;border-top:1px solid #ddd;padding-top:12px;color:#666;font-size:12px}@media print{body{padding:0}}</style></head><body><h1>Lynn’s Moreish</h1><div class="muted">Good food. Great taste. Pure Moreishness. · Afienya, Ghana</div><h2>${esc(title)}</h2><div class="meta">${details.map(([k,v])=>`<div><strong>${esc(k)}:</strong> ${esc(v||"—")}</div>`).join("")}</div><table><thead><tr><th>Item</th><th>Quantity</th><th>Unit price</th><th>Amount</th></tr></thead><tbody>${lines.map(x=>`<tr><td>${esc(x.item_name)}</td><td>${Number(x.quantity)}</td><td>${money(x.unit_price)}</td><td>${money(x.line_total)}</td></tr>`).join("")}</tbody></table><div class="total">Total: ${money(total)}</div><div class="note">${esc(disclaimer)}</div><footer>Thank you for considering Lynn’s Moreish. Please contact our team to confirm details.</footer><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script>
-<script>
+function estimateDocumentHtml(title,details,lines,total,disclaimer){return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:Arial,sans-serif;color:#222;padding:32px;max-width:800px;margin:auto}h1{color:#b4232c;margin-bottom:4px}.muted{color:#666;font-size:13px}.meta{line-height:1.8;margin:22px 0}table{width:100%;border-collapse:collapse;margin:20px 0}th,td{border-bottom:1px solid #ddd;padding:10px;text-align:left}th{background:#f5f2f0}.total{text-align:right;font-size:20px;font-weight:bold;margin-top:18px}.note{margin-top:28px;padding:14px;background:#fff5e8;border-left:4px solid #d88a24;font-size:13px}footer{margin-top:35px;border-top:1px solid #ddd;padding-top:12px;color:#666;font-size:12px}@media print{body{padding:0}}</style></head><body><h1>Lynn’s Moreish</h1><div class="muted">Good food. Great taste. Pure Moreishness. · Afienya, Ghana</div><h2>${esc(title)}</h2><div class="meta">${details.map(([k,v])=>`<div><strong>${esc(k)}:</strong> ${esc(v||"—")}</div>`).join("")}</div><table><thead><tr><th>Item</th><th>Quantity</th><th>Unit price</th><th>Amount</th></tr></thead><tbody>${lines.map(x=>`<tr><td>${esc(x.item_name)}</td><td>${Number(x.quantity)}</td><td>${money(x.unit_price)}</td><td>${money(x.line_total)}</td></tr>`).join("")}</tbody></table><div class="total">Total: ${money(total)}</div><div class="note">${esc(disclaimer)}</div><footer>Thank you for considering Lynn’s Moreish. Please contact our team to confirm details.</footer><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`}
 let customerAccountUser = null;
 function openCustomerAccount(){
  const m=document.getElementById("customerAccountModal");
@@ -463,22 +455,13 @@ async function customerSignIn(){
 }
 async function customerSignOut(){
  try{
-  const {data:{session},error}=await db.auth.getSession();
-  if(error)throw error;
+  const {data:{session},error}=await db.auth.getSession();if(error)throw error;
   if(session){
-   // An identity listed as an administrator may also use My Account.
-   // Closing the customer panel must not destroy the administrator session.
    const {data:adminRecord,error:adminCheckError}=await db.from("admin_users").select("user_id").eq("user_id",session.user.id).maybeSingle();
    if(adminCheckError)throw adminCheckError;
-   if(adminRecord){
-    customerAccountUser=null;
-    closeCustomerAccount();
-    return;
-   }
+   if(adminRecord){customerAccountUser=null;closeCustomerAccount();return;}
   }
-  await db.auth.signOut();
-  customerAccountUser=null;
-  await refreshCustomerAccount();
+  await db.auth.signOut();customerAccountUser=null;await refreshCustomerAccount();
  }catch(e){alert("Could not sign out: "+(e.message||"Unknown error"));}
 }
 async function loadBusinessRules(){
@@ -517,9 +500,7 @@ async function saveBusinessRules(){
  }catch(e){console.error(e);msg.textContent="Could not save settings: "+(e.message||"Check admin permissions in Supabase.");}
  finally{button.disabled=false;button.textContent=original;}
 }
-</script>
 
-</body></html>`}
 function openPrintDocument(html){const w=window.open("","_blank");if(!w){alert("Please allow pop-ups to download or print your PDF.");return}w.document.open();w.document.write(html);w.document.close()}
 function downloadEventEstimate(){const lines=getEstimateLines();if(!lines.length){alert("Please enter a quantity for at least one menu item.");return}const total=lines.reduce((a,x)=>a+x.line_total,0);const details=[["Prepared for",document.getElementById("eventCustomerName").value.trim()||"Customer"],["Phone",document.getElementById("eventPhone").value.trim()],["Event",document.getElementById("eventType").value],["Event date",document.getElementById("eventDate").value],["Location",document.getElementById("eventLocation").value.trim()],["Guests",document.getElementById("eventGuests").value]];openPrintDocument(estimateDocumentHtml("Event Catering Estimate",details,lines,total,"PRELIMINARY ESTIMATE ONLY — This is an instant estimate based on current menu prices, not a confirmed booking or final quotation. Lynn’s Moreish will review your request and confirm the final quotation."))}
 async function submitEventEstimate(event){event.preventDefault();const lines=getEstimateLines();if(!lines.length){alert("Please select at least one menu item and quantity.");return}const customer_name=document.getElementById("eventCustomerName").value.trim(),customer_phone=document.getElementById("eventPhone").value.trim(),event_type=document.getElementById("eventType").value,event_date=document.getElementById("eventDate").value,event_location=document.getElementById("eventLocation").value.trim(),guest_count=Number(document.getElementById("eventGuests").value),notes=document.getElementById("eventNotes").value.trim(),instant_estimate=lines.reduce((a,x)=>a+x.line_total,0);if(!customer_name||!customer_phone||!event_type||!event_date||!event_location||!Number.isInteger(guest_count)||guest_count<1){alert("Please complete all required event details.");return}const btn=document.getElementById("submitEstimateButton"),msg=document.getElementById("eventEstimateMessage");btn.disabled=true;btn.textContent="Sending request…";try{const {data,error}=await db.from("event_estimates").insert({customer_name,customer_phone,event_type,event_date,event_location,guest_count,items:lines,instant_estimate,notes}).select("id").single();if(error)throw error;msg.textContent="Your estimate request has been sent to Lynn’s Moreish. Reference: EVT-"+data.id+". Our team will review it and contact you with the confirmed quotation.";btn.textContent="Request sent";}catch(e){console.error(e);msg.textContent="We could not send your request. Please try again or contact Lynn’s Moreish.";btn.disabled=false;btn.textContent="Send to Lynn’s Moreish for confirmation"}}
