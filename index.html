@@ -258,16 +258,11 @@ async function customerSignIn(){
  if(!email||!password){message.textContent="Enter your email address and password.";return;}
  message.textContent="Signing in…";
  try{
-  const {data,error}=await db.auth.signInWithPassword({email,password});
+  const {error}=await db.auth.signInWithPassword({email,password});
   if(error)throw error;
-  // A Supabase login may belong to both a customer and an administrator.
-  const {data:adminRecord,error:adminCheckError}=await db.from("admin_users").select("user_id").eq("user_id",data.user.id).maybeSingle();
-  if(!adminCheckError && adminRecord){
-   closeCustomerAccount();
-   await openAdmin();
-  }else{
-   await refreshCustomerAccount();
-  }
+  // Keep this action in the customer area. Admin access is opened only
+  // through Manage Website, so one sign-in button never changes destinations.
+  await refreshCustomerAccount();
  }catch(e){message.textContent=e.message||"Sign-in failed. Please try again.";}
 }
 async function customerSignUp(){
@@ -293,8 +288,20 @@ async function customerSignUp(){
  }catch(e){message.textContent=e.message||"Could not create your account. Please try again.";}
 }
 async function customerSignOut(){
- try{const {error}=await db.auth.signOut();if(error)throw error;await refreshCustomerAccount();}
- catch(e){alert(e.message||"Could not sign out.");}
+ try{
+  const {data:{session},error:sessionError}=await db.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(session){
+   // The same Supabase identity may also be an administrator. In that case,
+   // close only My Account; do not destroy the administrator's active session.
+   const {data:adminRecord,error:adminCheckError}=await db.from("admin_users").select("user_id").eq("user_id",session.user.id).maybeSingle();
+   if(adminCheckError)throw adminCheckError;
+   if(adminRecord){closeCustomerAccount();return;}
+  }
+  const {error}=await db.auth.signOut();
+  if(error)throw error;
+  await refreshCustomerAccount();
+ }catch(e){alert(e.message||"Could not sign out.");}
 }
 
 async function openAdmin(){
