@@ -217,6 +217,79 @@ async function sendOrder(){
  }catch(err){console.error(err);alert(err.message||"We could not save your order. Please check your details and try again.")}
  finally{button.disabled=false;button.textContent=originalText}
 }
+
+// Customer account actions. These handlers are required by the My Account button.
+function openCustomerAccount(){
+ const modal=document.getElementById("customerAccountModal");
+ if(!modal){console.error("Customer account modal is missing.");return;}
+ modal.classList.add("show");
+ const message=document.getElementById("customerAccountMessage");
+ if(message)message.textContent="";
+ refreshCustomerAccount().catch(e=>{console.error("Account refresh failed",e);if(message)message.textContent=e.message||"Could not load your account.";});
+}
+function closeCustomerAccount(){
+ const modal=document.getElementById("customerAccountModal");
+ if(modal)modal.classList.remove("show");
+}
+async function refreshCustomerAccount(){
+ const {data:{session},error}=await db.auth.getSession();
+ if(error)throw error;
+ const auth=document.getElementById("customerAccountAuth");
+ const dashboard=document.getElementById("customerAccountDashboard");
+ if(!session){auth.style.display="block";dashboard.style.display="none";return;}
+ auth.style.display="none";dashboard.style.display="block";
+ document.getElementById("customerAccountWelcome").textContent="Signed in as "+(session.user.email||"customer");
+ document.getElementById("customerPointsBalance").textContent="Loading points…";
+ document.getElementById("customerOrderHistory").innerHTML='<p class="muted">Loading orders…</p>';
+ const [{data:points,error:pointsError},{data:orders,error:ordersError}]=await Promise.all([
+  db.rpc("get_my_loyalty_points"),
+  db.from("orders").select("order_number,status,total,created_at").eq("customer_id",session.user.id).order("created_at",{ascending:false}).limit(10)
+ ]);
+ document.getElementById("customerPointsBalance").textContent=pointsError?"Points are temporarily unavailable.":(Number(points||0)+" points");
+ const history=document.getElementById("customerOrderHistory");
+ if(ordersError){history.innerHTML='<p class="muted">Order history is temporarily unavailable.</p>';console.error("Customer order history:",ordersError);return;}
+ if(!orders||!orders.length){history.innerHTML='<p class="muted">No account-linked orders yet. Sign in before placing your next order.</p>';return;}
+ history.innerHTML=orders.map(o=>'<div class="notice" style="margin:10px 0"><strong>'+esc(o.order_number||"Order")+'</strong><br><span class="muted">Status: '+esc(o.status||"Pending")+' · '+money(o.total||0)+'</span><br><small>'+esc(o.created_at?new Date(o.created_at).toLocaleDateString():"")+'</small></div>').join("");
+}
+async function customerSignIn(){
+ const email=document.getElementById("customerAccountEmail").value.trim();
+ const password=document.getElementById("customerAccountPassword").value;
+ const message=document.getElementById("customerAccountMessage");
+ if(!email||!password){message.textContent="Enter your email address and password.";return;}
+ message.textContent="Signing in…";
+ try{
+  const {error}=await db.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  await refreshCustomerAccount();
+ }catch(e){message.textContent=e.message||"Sign-in failed. Please try again.";}
+}
+async function customerSignUp(){
+ const fullName=document.getElementById("customerAccountName").value.trim();
+ const phone=document.getElementById("customerAccountPhone").value.trim();
+ const email=document.getElementById("customerAccountEmail").value.trim();
+ const password=document.getElementById("customerAccountPassword").value;
+ const message=document.getElementById("customerAccountMessage");
+ if(!fullName||!email||!password){message.textContent="Enter your full name, email address and password.";return;}
+ if(password.length<8){message.textContent="Use a password with at least 8 characters.";return;}
+ message.textContent="Creating your account…";
+ try{
+  const redirectTo=window.location.origin+window.location.pathname;
+  const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:redirectTo,data:{full_name:fullName,phone}}});
+  if(error)throw error;
+  if(data.session){
+   const {error:profileError}=await db.from("customer_profiles").upsert({user_id:data.user.id,full_name:fullName,phone},{onConflict:"user_id"});
+   if(profileError)throw profileError;
+   await refreshCustomerAccount();
+  }else{
+   message.textContent="Account created. Check your email for the confirmation link, then return here and sign in.";
+  }
+ }catch(e){message.textContent=e.message||"Could not create your account. Please try again.";}
+}
+async function customerSignOut(){
+ try{const {error}=await db.auth.signOut();if(error)throw error;await refreshCustomerAccount();}
+ catch(e){alert(e.message||"Could not sign out.");}
+}
+
 async function openAdmin(){
  const {data:{session}}=await db.auth.getSession();
  if(!session){document.getElementById("loginError").textContent="";document.getElementById("loginModal").classList.add("show");return;}
