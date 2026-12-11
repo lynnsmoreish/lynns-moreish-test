@@ -386,109 +386,6 @@ function getEstimateLines(){return Array.from(document.querySelectorAll("[data-e
 function renderEstimateMenu(){const host=document.getElementById("estimateMenu");if(!host)return;host.innerHTML=menu.filter(x=>x.available!==false).map(x=>`<label class="estimate-item"><span><strong>${esc(x.name)}</strong><br><small class="muted">${money(x.price)} per portion</small></span><input type="number" min="0" max="10000" step="1" value="0" aria-label="Quantity of ${esc(x.name)}" data-estimate-id="${x.id}" oninput="updateEstimateTotal()"></label>`).join("")||'<p class="muted">Menu items are not available right now.</p>';updateEstimateTotal()}
 function updateEstimateTotal(){const total=getEstimateLines().reduce((sum,x)=>sum+x.line_total,0);const el=document.getElementById("estimateTotal");if(el)el.textContent="Estimated total: "+money(total);return total}
 function estimateDocumentHtml(title,details,lines,total,disclaimer){return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:Arial,sans-serif;color:#222;padding:32px;max-width:800px;margin:auto}h1{color:#b4232c;margin-bottom:4px}.muted{color:#666;font-size:13px}.meta{line-height:1.8;margin:22px 0}table{width:100%;border-collapse:collapse;margin:20px 0}th,td{border-bottom:1px solid #ddd;padding:10px;text-align:left}th{background:#f5f2f0}.total{text-align:right;font-size:20px;font-weight:bold;margin-top:18px}.note{margin-top:28px;padding:14px;background:#fff5e8;border-left:4px solid #d88a24;font-size:13px}footer{margin-top:35px;border-top:1px solid #ddd;padding-top:12px;color:#666;font-size:12px}@media print{body{padding:0}}</style></head><body><h1>Lynn’s Moreish</h1><div class="muted">Good food. Great taste. Pure Moreishness. · Afienya, Ghana</div><h2>${esc(title)}</h2><div class="meta">${details.map(([k,v])=>`<div><strong>${esc(k)}:</strong> ${esc(v||"—")}</div>`).join("")}</div><table><thead><tr><th>Item</th><th>Quantity</th><th>Unit price</th><th>Amount</th></tr></thead><tbody>${lines.map(x=>`<tr><td>${esc(x.item_name)}</td><td>${Number(x.quantity)}</td><td>${money(x.unit_price)}</td><td>${money(x.line_total)}</td></tr>`).join("")}</tbody></table><div class="total">Total: ${money(total)}</div><div class="note">${esc(disclaimer)}</div><footer>Thank you for considering Lynn’s Moreish. Please contact our team to confirm details.</footer><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script>
-<script>
-let customerAccountUser = null;
-function openCustomerAccount(){
- const m=document.getElementById("customerAccountModal");
- if(m)m.classList.add("show");
- refreshCustomerAccount();
-}
-function closeCustomerAccount(){document.getElementById("customerAccountModal")?.classList.remove("show");}
-async function refreshCustomerAccount(){
- const msg=document.getElementById("customerAccountMessage");
- try{
-  const {data:{session},error}=await db.auth.getSession(); if(error)throw error;
-  customerAccountUser=session?.user||null;
-  document.getElementById("customerAccountAuth").style.display=customerAccountUser?"none":"block";
-  document.getElementById("customerAccountDashboard").style.display=customerAccountUser?"block":"none";
-  if(!customerAccountUser)return;
-  const {data:profile}=await db.from("customer_profiles").select("full_name,phone").eq("user_id",customerAccountUser.id).maybeSingle();
-  document.getElementById("customerAccountWelcome").textContent="Signed in as "+(profile?.full_name||customerAccountUser.email||"customer");
-  const {data:points,error:pointsError}=await db.rpc("get_my_loyalty_points");
-  document.getElementById("customerPointsBalance").textContent=pointsError?"Rewards balance is not available yet.":`${Number(points||0)} points`;
-  const {data:orders,error:ordersError}=await db.from("orders").select("order_number,status,total,created_at").eq("customer_id",customerAccountUser.id).order("created_at",{ascending:false}).limit(20);
-  const host=document.getElementById("customerOrderHistory");
-  if(ordersError)throw ordersError;
-  host.innerHTML=(orders||[]).length?(orders||[]).map(o=>`<div class="order-card"><strong>${esc(o.order_number||"Order")}</strong><p>Status: ${esc(o.status||"Pending")} · ${money(o.total||0)}</p><p>${o.created_at?new Date(o.created_at).toLocaleDateString():""}</p></div>`).join(""):'<p class="muted">No account-linked orders yet. Sign in before placing your next order.</p>';
- }catch(e){console.error(e);if(msg)msg.textContent="Could not load your account: "+(e.message||"Please try again.");}
-}
-async function customerSignUp(){
- const msg=document.getElementById("customerAccountMessage");
- const name=document.getElementById("customerAccountName").value.trim();
- const phone=document.getElementById("customerAccountPhone").value.trim();
- const email=document.getElementById("customerAccountEmail").value.trim();
- const password=document.getElementById("customerAccountPassword").value;
- if(!name||!email||password.length<8){msg.textContent="Enter your name, email and a password of at least 8 characters.";return;}
- msg.textContent="Creating your account…";
- try{
-  const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:name,phone}}});
-  if(error)throw error;
-  if(data.user){
-   if(data.session){
-    const {error:profileError}=await db.from("customer_profiles").upsert({user_id:data.user.id,full_name:name,phone},{onConflict:"user_id"});
-    if(profileError)throw profileError;
-    msg.textContent="Account created. You are signed in.";
-    await refreshCustomerAccount();
-   }else{
-    msg.textContent="Account created. Please check your email for the confirmation link, then sign in.";
-   }
-  }
- }catch(e){console.error(e);msg.textContent="Could not create account: "+(e.message||"Please try again.");}
-}
-async function customerSignIn(){
- const msg=document.getElementById("customerAccountMessage");
- const email=document.getElementById("customerAccountEmail").value.trim();
- const password=document.getElementById("customerAccountPassword").value;
- if(!email||!password){msg.textContent="Enter your email and password.";return;}
- msg.textContent="Signing in…";
- try{
-  const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;
-  const meta=data.user.user_metadata||{};
-  await db.from("customer_profiles").upsert({user_id:data.user.id,full_name:meta.full_name||null,phone:meta.phone||null},{onConflict:"user_id"});
-  msg.textContent="Signed in successfully.";await refreshCustomerAccount();
- }catch(e){console.error(e);msg.textContent="Sign in failed: "+(e.message||"Check your email and password.");}
-}
-async function customerSignOut(){
- try{await db.auth.signOut();customerAccountUser=null;await refreshCustomerAccount();}
- catch(e){alert("Could not sign out: "+(e.message||"Unknown error"));}
-}
-async function loadBusinessRules(){
- if(!adminSession)return;
- try{
-  const [{data:tax,error:taxError},{data:loyalty,error:loyaltyError}]=await Promise.all([
-   db.from("tax_settings").select("*").eq("id",true).maybeSingle(),
-   db.from("loyalty_settings").select("*").eq("id",true).maybeSingle()
-  ]);
-  if(taxError)throw taxError;if(loyaltyError)throw loyaltyError;
-  if(tax){
-   document.getElementById("taxEnabled").checked=!!tax.enabled;
-   document.getElementById("nhilRate").value=tax.nhil_rate;
-   document.getElementById("getfundRate").value=tax.getfund_rate;
-   document.getElementById("vatRate").value=tax.vat_rate;
-  }
-  if(loyalty){
-   document.getElementById("loyaltyEnabled").checked=!!loyalty.enabled;
-   document.getElementById("pointsPerGhc").value=loyalty.points_per_ghc;
-   document.getElementById("redeemPoints").value=loyalty.redeem_points;
-   document.getElementById("redeemValue").value=loyalty.redeem_value;
-  }
- }catch(e){console.error(e);document.getElementById("taxSettingsMessage").textContent="Could not load tax/rewards settings: "+(e.message||"Check the setup SQL.");}
-}
-async function saveBusinessRules(){
- if(!adminSession){alert("Please sign in as an administrator.");return;}
- const button=document.getElementById("saveBusinessRulesButton"),msg=document.getElementById("taxSettingsMessage");
- const tax={id:true,enabled:document.getElementById("taxEnabled").checked,nhil_rate:Number(document.getElementById("nhilRate").value),getfund_rate:Number(document.getElementById("getfundRate").value),vat_rate:Number(document.getElementById("vatRate").value),updated_at:new Date().toISOString()};
- const loyalty={id:true,enabled:document.getElementById("loyaltyEnabled").checked,points_per_ghc:Number(document.getElementById("pointsPerGhc").value),redeem_points:Number(document.getElementById("redeemPoints").value),redeem_value:Number(document.getElementById("redeemValue").value),updated_at:new Date().toISOString()};
- if([tax.nhil_rate,tax.getfund_rate,tax.vat_rate,loyalty.points_per_ghc,loyalty.redeem_points,loyalty.redeem_value].some(v=>!Number.isFinite(v)||v<0)||loyalty.redeem_points<1){alert("Please enter valid non-negative rates and reward values.");return;}
- const original=button.textContent;button.disabled=true;button.textContent="Saving…";
- try{
-  const {error:taxError}=await db.from("tax_settings").upsert(tax,{onConflict:"id"});if(taxError)throw taxError;
-  const {error:loyaltyError}=await db.from("loyalty_settings").upsert(loyalty,{onConflict:"id"});if(loyaltyError)throw loyaltyError;
-  msg.textContent="Tax and rewards settings saved.";
- }catch(e){console.error(e);msg.textContent="Could not save settings: "+(e.message||"Check admin permissions in Supabase.");}
- finally{button.disabled=false;button.textContent=original;}
-}
-</script>
 
 </body></html>`}
 function openPrintDocument(html){const w=window.open("","_blank");if(!w){alert("Please allow pop-ups to download or print your PDF.");return}w.document.open();w.document.write(html);w.document.close()}
@@ -623,6 +520,110 @@ async function loadAdminReviews(){
 async function setReviewStatus(id,status){if(!adminSession)return alert("Please sign in again.");try{const {error}=await db.from("customer_reviews").update({status}).eq("id",id);if(error)throw error;await loadAdminReviews();if(status==="approved")await loadPublicReviews()}catch(e){alert("Could not update review: "+(e.message||"Unknown error"))}}
 
 renderMenu();loadLiveMenu().then(renderEstimateMenu);loadSiteSettings();loadPublicReviews();updateCart();applySiteSettings();
+</script>
+
+<script id="customer-account-tax-rewards">
+let customerAccountUser = null;
+function openCustomerAccount(){
+ const m=document.getElementById("customerAccountModal");
+ if(m)m.classList.add("show");
+ refreshCustomerAccount();
+}
+function closeCustomerAccount(){document.getElementById("customerAccountModal")?.classList.remove("show");}
+async function refreshCustomerAccount(){
+ const msg=document.getElementById("customerAccountMessage");
+ try{
+  const {data:{session},error}=await db.auth.getSession(); if(error)throw error;
+  customerAccountUser=session?.user||null;
+  document.getElementById("customerAccountAuth").style.display=customerAccountUser?"none":"block";
+  document.getElementById("customerAccountDashboard").style.display=customerAccountUser?"block":"none";
+  if(!customerAccountUser)return;
+  const {data:profile}=await db.from("customer_profiles").select("full_name,phone").eq("user_id",customerAccountUser.id).maybeSingle();
+  document.getElementById("customerAccountWelcome").textContent="Signed in as "+(profile?.full_name||customerAccountUser.email||"customer");
+  const {data:points,error:pointsError}=await db.rpc("get_my_loyalty_points");
+  document.getElementById("customerPointsBalance").textContent=pointsError?"Rewards balance is not available yet.":`${Number(points||0)} points`;
+  const {data:orders,error:ordersError}=await db.from("orders").select("order_number,status,total,created_at").eq("customer_id",customerAccountUser.id).order("created_at",{ascending:false}).limit(20);
+  const host=document.getElementById("customerOrderHistory");
+  if(ordersError)throw ordersError;
+  host.innerHTML=(orders||[]).length?(orders||[]).map(o=>`<div class="order-card"><strong>${esc(o.order_number||"Order")}</strong><p>Status: ${esc(o.status||"Pending")} · ${money(o.total||0)}</p><p>${o.created_at?new Date(o.created_at).toLocaleDateString():""}</p></div>`).join(""):'<p class="muted">No account-linked orders yet. Sign in before placing your next order.</p>';
+ }catch(e){console.error(e);if(msg)msg.textContent="Could not load your account: "+(e.message||"Please try again.");}
+}
+async function customerSignUp(){
+ const msg=document.getElementById("customerAccountMessage");
+ const name=document.getElementById("customerAccountName").value.trim();
+ const phone=document.getElementById("customerAccountPhone").value.trim();
+ const email=document.getElementById("customerAccountEmail").value.trim();
+ const password=document.getElementById("customerAccountPassword").value;
+ if(!name||!email||password.length<8){msg.textContent="Enter your name, email and a password of at least 8 characters.";return;}
+ msg.textContent="Creating your account…";
+ try{
+  const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:name,phone}}});
+  if(error)throw error;
+  if(data.user){
+   if(data.session){
+    const {error:profileError}=await db.from("customer_profiles").upsert({user_id:data.user.id,full_name:name,phone},{onConflict:"user_id"});
+    if(profileError)throw profileError;
+    msg.textContent="Account created. You are signed in.";
+    await refreshCustomerAccount();
+   }else{
+    msg.textContent="Account created. Please check your email for the confirmation link, then sign in.";
+   }
+  }
+ }catch(e){console.error(e);msg.textContent="Could not create account: "+(e.message||"Please try again.");}
+}
+async function customerSignIn(){
+ const msg=document.getElementById("customerAccountMessage");
+ const email=document.getElementById("customerAccountEmail").value.trim();
+ const password=document.getElementById("customerAccountPassword").value;
+ if(!email||!password){msg.textContent="Enter your email and password.";return;}
+ msg.textContent="Signing in…";
+ try{
+  const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;
+  const meta=data.user.user_metadata||{};
+  await db.from("customer_profiles").upsert({user_id:data.user.id,full_name:meta.full_name||null,phone:meta.phone||null},{onConflict:"user_id"});
+  msg.textContent="Signed in successfully.";await refreshCustomerAccount();
+ }catch(e){console.error(e);msg.textContent="Sign in failed: "+(e.message||"Check your email and password.");}
+}
+async function customerSignOut(){
+ try{await db.auth.signOut();customerAccountUser=null;await refreshCustomerAccount();}
+ catch(e){alert("Could not sign out: "+(e.message||"Unknown error"));}
+}
+async function loadBusinessRules(){
+ if(!adminSession)return;
+ try{
+  const [{data:tax,error:taxError},{data:loyalty,error:loyaltyError}]=await Promise.all([
+   db.from("tax_settings").select("*").eq("id",true).maybeSingle(),
+   db.from("loyalty_settings").select("*").eq("id",true).maybeSingle()
+  ]);
+  if(taxError)throw taxError;if(loyaltyError)throw loyaltyError;
+  if(tax){
+   document.getElementById("taxEnabled").checked=!!tax.enabled;
+   document.getElementById("nhilRate").value=tax.nhil_rate;
+   document.getElementById("getfundRate").value=tax.getfund_rate;
+   document.getElementById("vatRate").value=tax.vat_rate;
+  }
+  if(loyalty){
+   document.getElementById("loyaltyEnabled").checked=!!loyalty.enabled;
+   document.getElementById("pointsPerGhc").value=loyalty.points_per_ghc;
+   document.getElementById("redeemPoints").value=loyalty.redeem_points;
+   document.getElementById("redeemValue").value=loyalty.redeem_value;
+  }
+ }catch(e){console.error(e);document.getElementById("taxSettingsMessage").textContent="Could not load tax/rewards settings: "+(e.message||"Check the setup SQL.");}
+}
+async function saveBusinessRules(){
+ if(!adminSession){alert("Please sign in as an administrator.");return;}
+ const button=document.getElementById("saveBusinessRulesButton"),msg=document.getElementById("taxSettingsMessage");
+ const tax={id:true,enabled:document.getElementById("taxEnabled").checked,nhil_rate:Number(document.getElementById("nhilRate").value),getfund_rate:Number(document.getElementById("getfundRate").value),vat_rate:Number(document.getElementById("vatRate").value),updated_at:new Date().toISOString()};
+ const loyalty={id:true,enabled:document.getElementById("loyaltyEnabled").checked,points_per_ghc:Number(document.getElementById("pointsPerGhc").value),redeem_points:Number(document.getElementById("redeemPoints").value),redeem_value:Number(document.getElementById("redeemValue").value),updated_at:new Date().toISOString()};
+ if([tax.nhil_rate,tax.getfund_rate,tax.vat_rate,loyalty.points_per_ghc,loyalty.redeem_points,loyalty.redeem_value].some(v=>!Number.isFinite(v)||v<0)||loyalty.redeem_points<1){alert("Please enter valid non-negative rates and reward values.");return;}
+ const original=button.textContent;button.disabled=true;button.textContent="Saving…";
+ try{
+  const {error:taxError}=await db.from("tax_settings").upsert(tax,{onConflict:"id"});if(taxError)throw taxError;
+  const {error:loyaltyError}=await db.from("loyalty_settings").upsert(loyalty,{onConflict:"id"});if(loyaltyError)throw loyaltyError;
+  msg.textContent="Tax and rewards settings saved.";
+ }catch(e){console.error(e);msg.textContent="Could not save settings: "+(e.message||"Check admin permissions in Supabase.");}
+ finally{button.disabled=false;button.textContent=original;}
+}
 </script>
 
 <script id="customer-page-router">
