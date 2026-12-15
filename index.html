@@ -229,23 +229,19 @@ async function handlePaystackReturn(){
  const params=new URLSearchParams(window.location.search);
  const reference=params.get("reference")||params.get("trxref");
  if(!reference)return;
- let pending=null;
- try{pending=JSON.parse(sessionStorage.getItem("lm_paystack_pending")||"null");}catch(_e){}
- if(!pending?.order_number||!pending?.phone){
-  alert("We received a Paystack return, but this browser cannot identify the order. Please contact Lynn's Moreish with payment reference: "+reference);
-  return;
- }
  const cleanUrl=window.location.pathname+window.location.hash;
  try{
-  const {data,error}=await db.functions.invoke("paystack-verify",{body:{order_number:pending.order_number,customer_phone:pending.phone,reference}});
+  // The verifier locates the order from the saved Paystack reference, so this still works
+  // if the browser clears sessionStorage during the Paystack redirect.
+  const {data,error}=await db.functions.invoke("paystack-verify",{body:{reference}});
   if(error)throw new Error(error.message||"Payment verification could not be completed.");
   if(!data?.success)throw new Error(data?.error||"Paystack has not confirmed this payment.");
   sessionStorage.removeItem("lm_paystack_pending");
   window.history.replaceState({},document.title,cleanUrl);
-  alert("Payment confirmed successfully for order "+pending.order_number+". Thank you for choosing Lynn's Moreish!");
+  alert("Payment confirmed successfully for order "+data.order_number+". Thank you for choosing Lynn's Moreish!");
  }catch(err){
   console.error("Paystack return verification failed:",err);
-  alert("We could not confirm payment for order "+pending.order_number+" yet. Please do not pay again. Contact Lynn's Moreish with order number "+pending.order_number+" and reference "+reference+". Details: "+(err.message||"Verification pending."));
+  alert("We could not confirm this payment yet. Please do not pay again. Contact Lynn's Moreish with payment reference "+reference+". Details: "+(err.message||"Verification pending."));
  }
 }
 window.addEventListener("load",()=>{handlePaystackReturn().catch(e=>console.error(e));});
