@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#111111">
-<title>Lynn's Moreish Signature | Good Food. Great Taste.</title>
+<title>Lynn's Moreish | Good Food. Great Taste.</title>
 <style>
 :root{--ink:#111;--red:#c9232c;--paper:#fff;--muted:#707070;--line:#e9e9e9;--soft:#f7f5f4}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:var(--paper)}
@@ -229,19 +229,23 @@ async function handlePaystackReturn(){
  const params=new URLSearchParams(window.location.search);
  const reference=params.get("reference")||params.get("trxref");
  if(!reference)return;
+ let pending=null;
+ try{pending=JSON.parse(sessionStorage.getItem("lm_paystack_pending")||"null");}catch(_e){}
+ if(!pending?.order_number||!pending?.phone){
+  alert("We received a Paystack return, but this browser cannot identify the order. Please contact Lynn's Moreish with payment reference: "+reference);
+  return;
+ }
  const cleanUrl=window.location.pathname+window.location.hash;
  try{
-  // The verifier locates the order from the saved Paystack reference, so this still works
-  // if the browser clears sessionStorage during the Paystack redirect.
-  const {data,error}=await db.functions.invoke("paystack-verify",{body:{reference}});
+  const {data,error}=await db.functions.invoke("paystack-verify",{body:{order_number:pending.order_number,customer_phone:pending.phone,reference}});
   if(error)throw new Error(error.message||"Payment verification could not be completed.");
   if(!data?.success)throw new Error(data?.error||"Paystack has not confirmed this payment.");
   sessionStorage.removeItem("lm_paystack_pending");
   window.history.replaceState({},document.title,cleanUrl);
-  alert("Payment confirmed successfully for order "+data.order_number+". Thank you for choosing Lynn's Moreish!");
+  alert("Payment confirmed successfully for order "+pending.order_number+". Thank you for choosing Lynn's Moreish!");
  }catch(err){
   console.error("Paystack return verification failed:",err);
-  alert("We could not confirm this payment yet. Please do not pay again. Contact Lynn's Moreish with payment reference "+reference+". Details: "+(err.message||"Verification pending."));
+  alert("We could not confirm payment for order "+pending.order_number+" yet. Please do not pay again. Contact Lynn's Moreish with order number "+pending.order_number+" and reference "+reference+". Details: "+(err.message||"Verification pending."));
  }
 }
 window.addEventListener("load",()=>{handlePaystackReturn().catch(e=>console.error(e));});
@@ -539,7 +543,10 @@ async function trackCustomerOrder(event){
   else progress='<div class="track-progress">'+steps.map((step,i)=>{const current=status===step;const done=steps.indexOf(status)>i||status==="delivered";return `<div class="track-step ${current?"current":done?"done":""}">${labels[step]}</div>`}).join("")+'</div>';
   const items=Array.isArray(data.items)&&data.items.length?'<ul class="track-items">'+data.items.map(item=>`<li>${esc(item.item_name||"Meal")}${item.quantity?` × ${Number(item.quantity)}`:""}${item.unit_price!=null?` — ${money(Number(item.unit_price)*Number(item.quantity||1))}`:""}</li>`).join("")+'</ul>':'<p class="muted">Item details are unavailable.</p>';
   const date=data.created_at?new Date(data.created_at).toLocaleString():"Not available";
-  lastTrackedOrder=data;host.innerHTML=`<article class="track-result"><div class="order-card-head"><div><h3>${esc(data.order_number||orderNumber)}</h3><span class="muted">${esc(data.customer_name||"Customer")} · Placed ${esc(date)}</span></div><span class="status-pill">${esc(labels[status]||status)}</span></div>${progress}<p><strong>Order total:</strong> ${money(data.total||0)}</p><strong>Items</strong>${items}<div class="estimate-actions" style="margin-top:14px"><button class="btn primary" type="button" onclick="downloadOrderInvoice()">Download / print invoice PDF</button></div></article>`;
+  const paymentStatus=String(data.payment_status||"unknown").toLowerCase();
+  const paymentLabels={paid:"Paid",pending:"Awaiting payment",unpaid:"Unpaid",failed:"Failed",abandoned:"Not completed",reversed:"Reversed",refunded:"Refunded"};
+  const paymentDisplay=paymentLabels[paymentStatus]||paymentStatus.replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase());
+  lastTrackedOrder=data;host.innerHTML=`<article class="track-result"><div class="order-card-head"><div><h3>${esc(data.order_number||orderNumber)}</h3><span class="muted">${esc(data.customer_name||"Customer")} · Placed ${esc(date)}</span></div><span class="status-pill">${esc(labels[status]||status)}</span></div>${progress}<p><strong>Payment status:</strong> <span class="status-pill">${esc(paymentDisplay)}</span></p><p><strong>Order total:</strong> ${money(data.total||0)}</p><strong>Items</strong>${items}<div class="estimate-actions" style="margin-top:14px"><button class="btn primary" type="button" onclick="downloadOrderInvoice()">Download / print invoice PDF</button></div></article>`;
   message.textContent="Order details found.";
  }catch(error){console.error("Order tracking failed",error);message.textContent="We couldn't check your order right now. Please try again shortly.";}
  finally{button.disabled=false;button.textContent="Track order";}
