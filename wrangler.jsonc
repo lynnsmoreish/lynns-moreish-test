@@ -1,8 +1,5 @@
-
 {
   "name": "lynns-moreish-test",
-  "compatibility_date": "2026-12-10",
-  "assets": {
-    "directory": "."
-  }
+  "compatibility_date": "2026-12-16",
+  "assets": { "directory": "./" }
 }

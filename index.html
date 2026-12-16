@@ -245,13 +245,13 @@ html{scroll-behavior:smooth;scroll-padding-top:112px}
  </div>
 </div></div>
 
-<div class="modal" id="loginModal"><div class="panel" style="max-width:420px"><div class="panel-head"><h2>Administrator sign in</h2><button class="close" onclick="closeModal('loginModal')">✕</button></div><p class="muted">Sign in with your authorised Lynn’s Moreish administrator account.</p><div class="field"><label>Email address</label><input id="adminEmail" type="email" autocomplete="username" required></div><div class="field"><label>Password</label><input id="adminPassword" type="password" autocomplete="current-password" required></div><button class="btn primary" id="loginButton" onclick="signInAdmin()">Sign in</button><p><button type="button" class="outline btn" onclick="sendPasswordRecovery()">Forgot password?</button></p><p id="loginError" class="muted" role="alert"></p></div></div><div class="modal" id="resetPasswordModal"><div class="panel" style="max-width:420px"><div class="panel-head"><h2>Choose a new password</h2></div><p class="muted">Enter a new password for your Lynn’s Moreish administrator account.</p><div class="field"><label>New password</label><input id="newAdminPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label>Confirm new password</label><input id="confirmAdminPassword" type="password" autocomplete="new-password" minlength="8"></div><button class="btn primary" id="resetPasswordButton" onclick="saveNewAdminPassword()">Reset password</button><p id="resetPasswordMessage" class="muted" role="alert"></p></div></div>
+<div class="modal" id="loginModal"><div class="panel" style="max-width:420px"><div class="panel-head"><h2>Administrator sign in</h2><button class="close" onclick="closeModal('loginModal')">✕</button></div><p class="muted">Sign in with your authorised Lynn’s Moreish administrator account.</p><div class="field"><label>Email address</label><input id="adminEmail" type="email" autocomplete="username" required></div><div class="field"><label>Password</label><input id="adminPassword" type="password" autocomplete="current-password" required></div><button class="btn primary" id="loginButton" onclick="signInAdmin()">Sign in</button><p><button type="button" class="outline btn" onclick="sendPasswordRecovery()">Forgot password?</button></p><p id="loginError" class="muted" role="alert"></p></div></div><div class="modal" id="resetPasswordModal"><div class="panel" style="max-width:420px"><div class="panel-head"><h2 id="passwordSetupTitle">Set your password</h2></div><p class="muted" id="passwordSetupIntro">Create a password for your Lynn’s Moreish account to finish accepting your invitation.</p><div class="field"><label>New password</label><input id="newAdminPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label>Confirm new password</label><input id="confirmAdminPassword" type="password" autocomplete="new-password" minlength="8"></div><button class="btn primary" id="resetPasswordButton" onclick="saveNewAdminPassword()">Save password</button><p id="resetPasswordMessage" class="muted" role="alert"></p></div></div>
 <div class="modal" id="adminModal"><div class="panel"><div class="panel-head"><h2>Website management</h2><div class="row" style="flex:0 0 auto"><button class="btn outline" onclick="signOutAdmin()">Sign out</button><button class="close" onclick="closeModal('adminModal')">✕</button></div></div>
 <div class="notice">Menu items and website contact settings are saved to your shared Supabase database.</div>
 <div class="admin-tabs"><button class="active" onclick="showTab('items',this)">Menu</button><button onclick="showTab('orders',this)">Orders</button><button onclick="showTab('inventory',this)">Inventory</button><button onclick="showTab('reviews',this)">Reviews</button><button onclick="showTab('estimates',this)">Event Estimates</button><button onclick="showTab('promotions',this)">Promotions</button><button onclick="showTab('settings',this)">Settings</button></div>
 <div id="itemsTab"><div class="row"><h3>Menu items</h3><button class="btn primary" onclick="newItem()">+ Add item</button></div><div class="admin-list" id="adminItems"></div><div id="editArea"></div></div>
 <div id="ordersTab" style="display:none"><div class="row" style="align-items:center"><h3>Customer orders</h3><button class="btn outline" onclick="loadAdminOrders()">Refresh orders</button></div><div class="orders-toolbar"><input id="orderSearch" placeholder="Search order number, customer or phone" oninput="renderAdminOrders()"><select id="orderStatusFilter" onchange="renderAdminOrders()"><option value="all">All statuses</option><option value="pending">Pending</option><option value="preparing">Preparing</option><option value="ready">Ready</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option></select><select id="paymentStatusFilter" onchange="renderAdminOrders()"><option value="all">All payment statuses</option><option value="paid">Paid</option><option value="pending">Awaiting payment</option><option value="unpaid">Unpaid</option><option value="failed">Failed</option><option value="abandoned">Not completed</option><option value="reversed">Reversed</option><option value="refunded">Refunded</option><option value="unknown">Not recorded</option></select></div><div id="adminOrders" class="admin-list"><p class="muted">Open Orders to load customer orders.</p></div></div>
-<div id="inventoryTab" style="display:none"><div class="row" style="align-items:center"><h3>Branch inventory</h3><button class="btn outline" onclick="loadInventory()">Refresh</button></div><p class="muted">Stock balances are maintained separately for each branch. The central catalogue and recipes remain shared.</p><div class="admin-tabs" style="margin-top:10px"><button class="active" id="stockSectionBtn" onclick="showInventorySection('stock',this)">Stock</button><button id="recipeSectionBtn" onclick="showInventorySection('recipes',this)">Recipes</button></div><section id="stockSection"><div class="field" style="max-width:420px"><label for="inventoryBranchSelect">Branch stock</label><select id="inventoryBranchSelect" onchange="loadInventory()"><option value="">Loading branches…</option></select></div><div class="notice">Choose a branch to view its own stock balances. Stock editing and staff access controls will be enabled after secure branch-level transaction permissions are installed.</div><div class="inventory-summary" id="inventorySummary"></div><div class="orders-toolbar"><input id="inventorySearch" placeholder="Search inventory item" oninput="renderInventory()"><select id="inventoryFilter" onchange="renderInventory()"><option value="all">All items</option><option value="low">Low stock</option><option value="inactive">Inactive</option></select></div><div id="inventoryList" class="admin-list"><p class="muted">Open Inventory to load stock records.</p></div><div id="inventoryEdit"></div></section><section id="recipesSection" style="display:none"><p class="muted">Set the ingredients and quantities used to prepare each menu item. Quantities are recorded for the batch size shown. You can edit them at any time.</p><div class="field"><label>Menu item</label><select id="recipeMenuSelect" onchange="loadSelectedRecipe()"><option value="">Choose a menu item</option></select></div><div class="row"><div class="field"><label>Batch size (servings)</label><input id="recipeBatchSize" type="number" min="1" max="1000" step="1" value="10"></div><div class="field" style="justify-content:end"><button class="btn outline" onclick="addRecipeRow()">+ Add ingredient</button></div></div><div id="recipeRows"><p class="muted">Choose a menu item to view or create its recipe.</p></div><button class="btn primary" id="saveRecipeButton" onclick="saveSelectedRecipe()" disabled>Save recipe</button><p class="muted" id="recipeMessage">Recipes are saved separately from stock. Automatic stock deductions will be enabled only after recipe testing.</p></section></div>
+<div id="inventoryTab" style="display:none"><div class="row" style="align-items:center"><h3>Branch inventory</h3><button class="btn outline" onclick="loadInventory()">Refresh</button></div><p class="muted">Stock balances are maintained separately for each branch. The central catalogue and recipes remain shared.</p><div class="admin-tabs" style="margin-top:10px"><button class="active" id="stockSectionBtn" onclick="showInventorySection('stock',this)">Stock</button><button id="recipeSectionBtn" onclick="showInventorySection('recipes',this)">Recipes</button></div><section id="stockSection"><div class="field" style="max-width:420px"><label for="inventoryBranchSelect">Branch stock</label><select id="inventoryBranchSelect" onchange="loadInventory()"><option value="">Loading branches…</option></select></div><div class="notice">Choose a branch to view its own stock balances. Stock transactions are recorded against the selected branch.</div><div class="order-card" style="margin:12px 0"><h4>Record stock movement</h4><div class="row"><div class="field"><label for="stockItemSelect">Inventory item</label><select id="stockItemSelect"><option value="">Choose an item</option></select></div><div class="field"><label for="stockActionSelect">Action</label><select id="stockActionSelect" onchange="updateStockMovementTypes()"><option value="add">Add stock</option><option value="remove">Remove stock</option></select></div></div><div class="row"><div class="field"><label for="stockQuantity">Quantity</label><input id="stockQuantity" type="number" min="0.000001" step="any" placeholder="Enter quantity"></div><div class="field"><label for="stockMovementType">Reason</label><select id="stockMovementType"><option value="purchase">Purchase</option><option value="adjustment">Adjustment</option></select></div><div class="field"><label for="stockUnitCost">Cost per unit (GH₵, optional)</label><input id="stockUnitCost" type="number" min="0" step="0.01" placeholder="0.00"></div></div><div class="field"><label for="stockMovementNotes">Notes (optional)</label><input id="stockMovementNotes" maxlength="500" placeholder="Supplier, reason or reference"></div><button class="btn primary" id="recordStockMovementBtn" onclick="recordBranchStockMovement()">Save stock movement</button><p class="muted" id="stockMovementMessage">Choose the item, action and quantity. Every saved movement updates this branch only.</p></div><div class="inventory-summary" id="inventorySummary"></div><div class="orders-toolbar"><input id="inventorySearch" placeholder="Search inventory item" oninput="renderInventory()"><select id="inventoryFilter" onchange="renderInventory()"><option value="all">All items</option><option value="low">Low stock</option><option value="inactive">Inactive</option></select></div><div id="inventoryList" class="admin-list"><p class="muted">Open Inventory to load stock records.</p></div><div id="inventoryEdit"></div></section><section id="recipesSection" style="display:none"><p class="muted">Set the ingredients and quantities used to prepare each menu item. Quantities are recorded for the batch size shown. You can edit them at any time.</p><div class="field"><label>Menu item</label><select id="recipeMenuSelect" onchange="loadSelectedRecipe()"><option value="">Choose a menu item</option></select></div><div class="row"><div class="field"><label>Batch size (servings)</label><input id="recipeBatchSize" type="number" min="1" max="1000" step="1" value="10"></div><div class="field" style="justify-content:end"><button class="btn outline" onclick="addRecipeRow()">+ Add ingredient</button></div></div><div id="recipeRows"><p class="muted">Choose a menu item to view or create its recipe.</p></div><button class="btn primary" id="saveRecipeButton" onclick="saveSelectedRecipe()" disabled>Save recipe</button><p class="muted" id="recipeMessage">Recipes are saved separately from stock. Automatic stock deductions will be enabled only after recipe testing.</p></section></div>
 <div id="reviewsTab" style="display:none"><div class="row"><h3>Customer reviews</h3><button class="btn outline" onclick="loadAdminReviews()">Refresh</button></div><p class="muted">Approve reviews to show them on the website, or hide them from public view.</p><div id="adminReviews"><p class="muted">Open Reviews to load customer feedback.</p></div></div>
 <div id="estimatesTab" style="display:none"><div class="row"><h3>Event estimate requests</h3><button class="btn outline" onclick="loadAdminEstimates()">Refresh</button></div><p class="muted">Review instant estimates, adjust the final quotation and confirm requests.</p><div id="adminEstimates"><p class="muted">Open Event Estimates to load requests.</p></div></div>
 <div id="promotionsTab" style="display:none"><div class="row" style="align-items:center"><div><h3>Promotions Manager</h3><p class="muted">Create a flyer campaign that appears when customers visit the website.</p></div><button class="btn outline" onclick="loadPromotions()">Refresh</button></div><div class="notice">Only active promotions within their start and end dates appear to customers. You can keep a promotion inactive until you are ready to launch it.</div><div id="promotionList" class="admin-list"><p class="muted">Open Promotions to load campaigns.</p></div><div id="promotionEditor" class="order-card"><h3 id="promotionFormHeading">Create a promotion</h3><input type="hidden" id="promotionId"><div class="field"><label for="promotionTitle">Promotion title</label><input id="promotionTitle" maxlength="120" placeholder="Weekend Special"></div><div class="field"><label for="promotionDescription">Short description (optional)</label><textarea id="promotionDescription" rows="2" maxlength="400" placeholder="Enjoy a special offer from Lynn’s Moreish."></textarea></div><div class="field"><label for="promotionFlyer">Upload flyer (PNG, JPG or WEBP; up to 5 MB)</label><input id="promotionFlyer" type="file" accept="image/png,image/jpeg,image/webp"><img id="promotionPreview" class="promo-admin-preview" alt="Promotion flyer preview" style="display:none"><label for="promotionImageUrl">Or use an existing public flyer URL</label><input id="promotionImageUrl" type="url" placeholder="https://..."></div><div class="row"><div class="field"><label for="promotionStart">Start date and time</label><input id="promotionStart" type="datetime-local"></div><div class="field"><label for="promotionEnd">End date and time</label><input id="promotionEnd" type="datetime-local"></div></div><div class="row"><div class="field"><label for="promotionButtonLabel">Button label</label><input id="promotionButtonLabel" maxlength="30" value="Order Now"></div><div class="field"><label for="promotionButtonUrl">Button destination</label><input id="promotionButtonUrl" value="#menu" placeholder="#menu or https://..."></div></div><label><input id="promotionActive" type="checkbox"> Activate this promotion</label><p class="muted">The flyer is shown once per visitor session. Customers can close it at any time.</p><div class="row"><button class="btn primary" id="savePromotionButton" onclick="savePromotion()">Save promotion</button><button class="btn outline" onclick="resetPromotionForm()">Clear form</button></div><p id="promotionMessage" class="muted" aria-live="polite"></p></div></div>
@@ -561,10 +561,11 @@ async function saveNewAdminPassword(){
   if(!session)throw new Error("Your recovery link is missing or has expired. Request a new recovery email.");
   const {error}=await db.auth.updateUser({password});
   if(error)throw error;
-  message.textContent="Your password has been changed. You can now sign in with your new password.";
+  message.textContent="Your password has been saved. Your Lynn’s Moreish account is ready.";
+  if(window.location.hash) history.replaceState(null, document.title, window.location.pathname+window.location.search);
   document.getElementById("newAdminPassword").value="";
   document.getElementById("confirmAdminPassword").value="";
-  setTimeout(async()=>{await db.auth.signOut();closeModal("resetPasswordModal");document.getElementById("loginModal").classList.add("show");document.getElementById("loginError").textContent="Password updated. Please sign in.";},1200);
+  setTimeout(()=>{closeModal("resetPasswordModal");},1800);
  }catch(e){message.textContent=e.message||"Could not update the password.";}
  finally{button.disabled=false;button.textContent="Reset password";}
 }
@@ -581,16 +582,22 @@ async function signInAdmin(){
  finally{button.disabled=false;button.textContent="Sign in";document.getElementById("adminPassword").value="";}
 }
 async function signOutAdmin(){await db.auth.signOut();adminSession=null;closeModal("adminModal");}
+function showPasswordSetup(isInvite){
+ closeModal("loginModal");
+ document.getElementById("passwordSetupTitle").textContent=isInvite?"Create your account password":"Choose a new password";
+ document.getElementById("passwordSetupIntro").textContent=isInvite?"Welcome to Lynn’s Moreish. Create and confirm a password to finish setting up your account.":"Enter and confirm your new Lynn’s Moreish password.";
+ document.getElementById("resetPasswordMessage").textContent="";
+ document.getElementById("resetPasswordModal").classList.add("show");
+}
+const inviteOrRecoveryInUrl=()=>/type=(invite|recovery)/i.test(window.location.hash);
 db.auth.onAuthStateChange((event,session)=>{
  if(event==="SIGNED_OUT"){adminSession=null;closeModal("adminModal");}
- if(event==="PASSWORD_RECOVERY"){
-  closeModal("loginModal");
-  document.getElementById("resetPasswordMessage").textContent="";
-  document.getElementById("resetPasswordModal").classList.add("show");
- }
+ if(event==="PASSWORD_RECOVERY") showPasswordSetup(false);
+ // Supabase invitation links establish a session and return with type=invite.
+ if(event==="SIGNED_IN" && session && /type=invite/i.test(window.location.hash)) showPasswordSetup(true);
 });
-// Also handle a recovery session already present when the page finishes loading.
-(async()=>{try{const {data:{session}}=await db.auth.getSession();if(session && (window.location.hash.includes("type=recovery") || window.location.hash.includes("access_token"))){document.getElementById("resetPasswordModal").classList.add("show");}}catch(e){console.warn("Could not inspect recovery session",e);}})();
+// Also handle invitation/recovery sessions if the auth event fired before this page check.
+(async()=>{try{const {data:{session}}=await db.auth.getSession();if(session && inviteOrRecoveryInUrl())showPasswordSetup(/type=invite/i.test(window.location.hash));}catch(e){console.warn("Could not inspect invitation/recovery session",e);}})();
 function closeModal(id){document.getElementById(id).classList.remove("show")}
 function showTab(tab,btn){["items","orders","inventory","reviews","estimates","promotions","settings"].forEach(t=>{const el=document.getElementById(t+"Tab");if(el)el.style.display=tab===t?"block":"none"});document.querySelectorAll(".admin-tabs button").forEach(b=>b.classList.remove("active"));btn.classList.add("active");if(tab==="orders")loadAdminOrders();if(tab==="inventory")loadInventory();if(tab==="reviews")loadAdminReviews();if(tab==="estimates")loadAdminEstimates();if(tab==="promotions")loadPromotions()}
 function renderAdmin(){let el=document.getElementById("adminItems");if(!el)return;el.innerHTML=menu.map(x=>`<div class="admin-row"><div><strong>${esc(x.name)}</strong><br><small>${money(x.price)} · ${x.available===false?"Unavailable":"Available"}</small></div><div><button class="btn outline" onclick="editItem(${x.id})">Edit</button> <button class="btn outline" onclick="toggleAvailability(${x.id})">${x.available===false?"Make available":"Hide"}</button> <button class="btn outline" onclick="deleteItem(${x.id})">Delete</button></div></div>`).join("")}
@@ -635,49 +642,55 @@ async function loadInventory(){
   if(error)throw error;
   inventoryItems=(data||[]).map(row=>({...row.inventory_items,branch_id:row.branch_id,inventory_item_id:row.inventory_item_id,current_stock:Number(row.current_stock||0),reorder_level:Number(row.reorder_level||0),cost_per_unit:Number(row.cost_per_unit||0)})).filter(x=>x.id);
   renderInventory();
+  populateStockItemSelect();
  }catch(e){console.error("Could not load branch inventory",e);el.innerHTML=`<p class="muted">Could not load branch stock: ${esc(e.message||"Check branch_inventory permissions and relationships.")}</p>`;}
+}
+function populateStockItemSelect(){
+ const sel=document.getElementById("stockItemSelect");if(!sel)return;
+ const previous=sel.value;
+ sel.innerHTML='<option value="">Choose an item</option>'+inventoryItems.filter(x=>x.is_active!==false).map(x=>`<option value="${x.inventory_item_id}">${esc(x.name)} (${esc(x.unit||"unit")})</option>`).join("");
+ if(previous&&inventoryItems.some(x=>String(x.inventory_item_id)===previous))sel.value=previous;
+}
+function updateStockMovementTypes(){
+ const action=document.getElementById("stockActionSelect")?.value||"add";
+ const sel=document.getElementById("stockMovementType");if(!sel)return;
+ sel.innerHTML=action==="add"?'<option value="purchase">Purchase</option><option value="adjustment">Adjustment</option>':'<option value="waste">Waste</option><option value="adjustment">Adjustment</option>';
+}
+async function recordBranchStockMovement(){
+ if(!adminSession){alert("Please sign in again.");return;}
+ if(!selectedInventoryBranchId){alert("Choose a branch first.");return;}
+ const itemId=Number(document.getElementById("stockItemSelect").value),action=document.getElementById("stockActionSelect").value,quantity=Number(document.getElementById("stockQuantity").value),movementType=document.getElementById("stockMovementType").value,unitCostRaw=document.getElementById("stockUnitCost").value,notes=document.getElementById("stockMovementNotes").value.trim();
+ const msg=document.getElementById("stockMovementMessage"),btn=document.getElementById("recordStockMovementBtn");
+ if(!itemId||!Number.isFinite(quantity)||quantity<=0){msg.textContent="Choose an inventory item and enter a quantity greater than zero.";return;}
+ if(unitCostRaw!==""&&(!Number.isFinite(Number(unitCostRaw))||Number(unitCostRaw)<0)){msg.textContent="Enter a valid non-negative unit cost.";return;}
+ if(!confirm(`Record ${action} of ${quantity} for this item at the selected branch?`))return;
+ btn.disabled=true;msg.textContent="Saving stock movement…";
+ try{
+  const {data,error}=await db.rpc("record_branch_stock_movement",{
+   p_branch_id:selectedInventoryBranchId,
+   p_inventory_item_id:itemId,
+   p_action:action,
+   p_quantity:quantity,
+   p_movement_type:movementType,
+   p_notes:notes||null,
+   p_unit_cost:unitCostRaw===""?null:Number(unitCostRaw)
+  });
+  if(error)throw error;
+  document.getElementById("stockQuantity").value="";document.getElementById("stockUnitCost").value="";document.getElementById("stockMovementNotes").value="";
+  msg.textContent=`Stock movement saved. New branch balance: ${Number(data).toLocaleString()}.`;
+  await loadInventory();
+ }catch(e){console.error("Could not record branch stock movement",e);msg.textContent=e.message||"Could not save the stock movement.";}
+ finally{btn.disabled=false;}
 }
 function renderInventory(){
  const el=document.getElementById("inventoryList");if(!el)return;
  const active=inventoryItems.filter(x=>x.is_active!==false),low=active.filter(inventoryLow);
  document.getElementById("inventorySummary").innerHTML=`<span><strong>${active.length}</strong> Active items</span><span><strong>${low.length}</strong> Low / reorder</span><span><strong>${inventoryItems.length-active.length}</strong> Inactive catalogue items</span>`;
- const branchName=inventoryBranches.find(b=>b.id===selectedInventoryBranchId)?.name||"Selected branch";
- const movementHost=document.getElementById("inventoryEdit");
- if(movementHost){
-  const options=inventoryItems.filter(x=>x.is_active!==false).map(x=>`<option value="${x.inventory_item_id}">${esc(x.name)} (${esc(x.unit||"unit")})</option>`).join("");
-  movementHost.innerHTML=`<div class="order-card" style="margin:14px 0"><h3>Record stock movement · ${esc(branchName)}</h3><div class="row"><div class="field"><label>Inventory item</label><select id="stockMoveItem">${options}</select></div><div class="field"><label>Movement type</label><select id="stockMoveType" onchange="syncStockMoveAction()"><option value="purchase">Stock purchase</option><option value="waste">Waste</option><option value="adjustment">Stock adjustment</option></select></div></div><div class="row"><div class="field"><label>Quantity</label><input id="stockMoveQty" type="number" min="0.001" step="0.001" placeholder="Enter quantity"></div><div class="field"><label>Action</label><select id="stockMoveAction"><option value="add">Add stock</option><option value="remove">Remove stock</option></select></div><div class="field"><label>Unit cost (GH₵, optional)</label><input id="stockMoveCost" type="number" min="0" step="0.01" placeholder="0.00"></div></div><div class="field"><label>Notes / reference</label><input id="stockMoveNotes" maxlength="500" placeholder="Supplier, reason or reference"></div><button class="btn primary" id="stockMoveSubmit" onclick="submitBranchStockMovement()">Save stock movement</button><p class="muted" id="stockMoveMessage" role="status"></p></div>`;
-  syncStockMoveAction();
- }
  const q=(document.getElementById("inventorySearch")?.value||"").toLowerCase(),f=document.getElementById("inventoryFilter")?.value||"all";
  const rows=inventoryItems.filter(x=>String(x.name||"").toLowerCase().includes(q)&&(f==="all"||(f==="low"&&x.is_active!==false&&inventoryLow(x))||(f==="inactive"&&x.is_active===false)));
  if(!rows.length){el.innerHTML="<p class=\"muted\">No inventory items match this branch and filter.</p>";return;}
+ const branchName=inventoryBranches.find(b=>b.id===selectedInventoryBranchId)?.name||"Selected branch";
  el.innerHTML=rows.map(x=>{const low=inventoryLow(x);return `<article class="order-card"><div class="order-card-head"><div><strong>${esc(x.name)}</strong><br><small>${esc(x.item_type||"Other")} · ${esc(x.unit||"unit")}</small></div><span class="${x.is_active===false?"muted":low?"stock-low":"stock-ok"}">${x.is_active===false?"Inactive catalogue item":low?"Low stock":"In stock"}</span></div><p><strong>${esc(branchName)} stock:</strong> ${Number(x.current_stock||0)} ${esc(x.unit||"")} · <strong>Reorder at:</strong> ${Number(x.reorder_level||0)} ${esc(x.unit||"")}</p><p><strong>Cost per unit:</strong> ${money(x.cost_per_unit||0)}</p></article>`}).join("");
-}
-function syncStockMoveAction(){
- const type=document.getElementById("stockMoveType")?.value,action=document.getElementById("stockMoveAction");
- if(!action)return;
- if(type==="purchase"){action.value="add";action.disabled=true;}
- else if(type==="waste"){action.value="remove";action.disabled=true;}
- else{action.disabled=false;}
-}
-async function submitBranchStockMovement(){
- const message=document.getElementById("stockMoveMessage"),button=document.getElementById("stockMoveSubmit");
- if(!adminSession||!selectedInventoryBranchId){message.textContent="Please sign in and choose a branch.";return;}
- const itemId=Number(document.getElementById("stockMoveItem").value),type=document.getElementById("stockMoveType").value,action=document.getElementById("stockMoveAction").value,quantity=Number(document.getElementById("stockMoveQty").value),costText=document.getElementById("stockMoveCost").value,unitCost=costText===""?null:Number(costText),notes=document.getElementById("stockMoveNotes").value.trim();
- if(!itemId||!Number.isFinite(quantity)||quantity<=0){message.textContent="Choose an item and enter a quantity greater than zero.";return;}
- if((type==="purchase"&&action!=="add")||(type==="waste"&&action!=="remove")){message.textContent="Purchases add stock and waste removes stock.";return;}
- if(unitCost!==null&&(!Number.isFinite(unitCost)||unitCost<0)){message.textContent="Enter a valid unit cost.";return;}
- button.disabled=true;button.textContent="Saving…";message.textContent="";
- try{
-  const {data,error}=await db.rpc("record_branch_stock_movement",{p_branch_id:selectedInventoryBranchId,p_inventory_item_id:itemId,p_action:action,p_quantity:quantity,p_movement_type:type,p_notes:notes||null,p_unit_cost:unitCost});
-  if(error)throw error;
-  message.textContent="Stock movement saved. New balance: "+data;
-  document.getElementById("stockMoveQty").value="";
-  document.getElementById("stockMoveCost").value="";
-  document.getElementById("stockMoveNotes").value="";
-  await loadInventory();
- }catch(e){console.error("Stock movement failed",e);message.textContent=e.message||"Could not save stock movement.";}
- finally{button.disabled=false;button.textContent="Save stock movement";}
 }
 // Recipe editor. Recipes are stored separately and do not change stock until a later, tested deduction step.
 let recipeMenuItems=[];
