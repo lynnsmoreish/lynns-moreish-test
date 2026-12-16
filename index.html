@@ -641,11 +641,43 @@ function renderInventory(){
  const el=document.getElementById("inventoryList");if(!el)return;
  const active=inventoryItems.filter(x=>x.is_active!==false),low=active.filter(inventoryLow);
  document.getElementById("inventorySummary").innerHTML=`<span><strong>${active.length}</strong> Active items</span><span><strong>${low.length}</strong> Low / reorder</span><span><strong>${inventoryItems.length-active.length}</strong> Inactive catalogue items</span>`;
+ const branchName=inventoryBranches.find(b=>b.id===selectedInventoryBranchId)?.name||"Selected branch";
+ const movementHost=document.getElementById("inventoryEdit");
+ if(movementHost){
+  const options=inventoryItems.filter(x=>x.is_active!==false).map(x=>`<option value="${x.inventory_item_id}">${esc(x.name)} (${esc(x.unit||"unit")})</option>`).join("");
+  movementHost.innerHTML=`<div class="order-card" style="margin:14px 0"><h3>Record stock movement · ${esc(branchName)}</h3><div class="row"><div class="field"><label>Inventory item</label><select id="stockMoveItem">${options}</select></div><div class="field"><label>Movement type</label><select id="stockMoveType" onchange="syncStockMoveAction()"><option value="purchase">Stock purchase</option><option value="waste">Waste</option><option value="adjustment">Stock adjustment</option></select></div></div><div class="row"><div class="field"><label>Quantity</label><input id="stockMoveQty" type="number" min="0.001" step="0.001" placeholder="Enter quantity"></div><div class="field"><label>Action</label><select id="stockMoveAction"><option value="add">Add stock</option><option value="remove">Remove stock</option></select></div><div class="field"><label>Unit cost (GH₵, optional)</label><input id="stockMoveCost" type="number" min="0" step="0.01" placeholder="0.00"></div></div><div class="field"><label>Notes / reference</label><input id="stockMoveNotes" maxlength="500" placeholder="Supplier, reason or reference"></div><button class="btn primary" id="stockMoveSubmit" onclick="submitBranchStockMovement()">Save stock movement</button><p class="muted" id="stockMoveMessage" role="status"></p></div>`;
+  syncStockMoveAction();
+ }
  const q=(document.getElementById("inventorySearch")?.value||"").toLowerCase(),f=document.getElementById("inventoryFilter")?.value||"all";
  const rows=inventoryItems.filter(x=>String(x.name||"").toLowerCase().includes(q)&&(f==="all"||(f==="low"&&x.is_active!==false&&inventoryLow(x))||(f==="inactive"&&x.is_active===false)));
  if(!rows.length){el.innerHTML="<p class=\"muted\">No inventory items match this branch and filter.</p>";return;}
- const branchName=inventoryBranches.find(b=>b.id===selectedInventoryBranchId)?.name||"Selected branch";
  el.innerHTML=rows.map(x=>{const low=inventoryLow(x);return `<article class="order-card"><div class="order-card-head"><div><strong>${esc(x.name)}</strong><br><small>${esc(x.item_type||"Other")} · ${esc(x.unit||"unit")}</small></div><span class="${x.is_active===false?"muted":low?"stock-low":"stock-ok"}">${x.is_active===false?"Inactive catalogue item":low?"Low stock":"In stock"}</span></div><p><strong>${esc(branchName)} stock:</strong> ${Number(x.current_stock||0)} ${esc(x.unit||"")} · <strong>Reorder at:</strong> ${Number(x.reorder_level||0)} ${esc(x.unit||"")}</p><p><strong>Cost per unit:</strong> ${money(x.cost_per_unit||0)}</p></article>`}).join("");
+}
+function syncStockMoveAction(){
+ const type=document.getElementById("stockMoveType")?.value,action=document.getElementById("stockMoveAction");
+ if(!action)return;
+ if(type==="purchase"){action.value="add";action.disabled=true;}
+ else if(type==="waste"){action.value="remove";action.disabled=true;}
+ else{action.disabled=false;}
+}
+async function submitBranchStockMovement(){
+ const message=document.getElementById("stockMoveMessage"),button=document.getElementById("stockMoveSubmit");
+ if(!adminSession||!selectedInventoryBranchId){message.textContent="Please sign in and choose a branch.";return;}
+ const itemId=Number(document.getElementById("stockMoveItem").value),type=document.getElementById("stockMoveType").value,action=document.getElementById("stockMoveAction").value,quantity=Number(document.getElementById("stockMoveQty").value),costText=document.getElementById("stockMoveCost").value,unitCost=costText===""?null:Number(costText),notes=document.getElementById("stockMoveNotes").value.trim();
+ if(!itemId||!Number.isFinite(quantity)||quantity<=0){message.textContent="Choose an item and enter a quantity greater than zero.";return;}
+ if((type==="purchase"&&action!=="add")||(type==="waste"&&action!=="remove")){message.textContent="Purchases add stock and waste removes stock.";return;}
+ if(unitCost!==null&&(!Number.isFinite(unitCost)||unitCost<0)){message.textContent="Enter a valid unit cost.";return;}
+ button.disabled=true;button.textContent="Saving…";message.textContent="";
+ try{
+  const {data,error}=await db.rpc("record_branch_stock_movement",{p_branch_id:selectedInventoryBranchId,p_inventory_item_id:itemId,p_action:action,p_quantity:quantity,p_movement_type:type,p_notes:notes||null,p_unit_cost:unitCost});
+  if(error)throw error;
+  message.textContent="Stock movement saved. New balance: "+data;
+  document.getElementById("stockMoveQty").value="";
+  document.getElementById("stockMoveCost").value="";
+  document.getElementById("stockMoveNotes").value="";
+  await loadInventory();
+ }catch(e){console.error("Stock movement failed",e);message.textContent=e.message||"Could not save stock movement.";}
+ finally{button.disabled=false;button.textContent="Save stock movement";}
 }
 // Recipe editor. Recipes are stored separately and do not change stock until a later, tested deduction step.
 let recipeMenuItems=[];
