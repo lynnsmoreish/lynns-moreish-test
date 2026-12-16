@@ -235,6 +235,7 @@ html{scroll-behavior:smooth;scroll-padding-top:112px}
   <div class="field"><label for="customerAccountEmail">Email address</label><input id="customerAccountEmail" type="email" required autocomplete="email"></div>
   <div class="field"><label for="customerAccountPassword">Password</label><input id="customerAccountPassword" type="password" minlength="8" required autocomplete="current-password"></div>
   <div class="row"><button class="btn primary" onclick="customerSignIn()">Sign in</button><button class="btn dark" onclick="customerSignUp()">Create account</button></div>
+  <p><button type="button" class="btn outline" onclick="sendCustomerPasswordRecovery()">Forgot password?</button></p>
   <p id="customerAccountMessage" class="muted" aria-live="polite"></p>
  </div>
  <div id="customerAccountDashboard" style="display:none">
@@ -246,6 +247,7 @@ html{scroll-behavior:smooth;scroll-padding-top:112px}
 </div></div>
 
 <div class="modal" id="loginModal"><div class="panel" style="max-width:420px"><div class="panel-head"><h2>Administrator sign in</h2><button class="close" onclick="closeModal('loginModal')">✕</button></div><p class="muted">Sign in with your authorised Lynn’s Moreish administrator account.</p><div class="field"><label>Email address</label><input id="adminEmail" type="email" autocomplete="username" required></div><div class="field"><label>Password</label><input id="adminPassword" type="password" autocomplete="current-password" required></div><button class="btn primary" id="loginButton" onclick="signInAdmin()">Sign in</button><p><button type="button" class="outline btn" onclick="sendPasswordRecovery()">Forgot password?</button></p><p id="loginError" class="muted" role="alert"></p></div></div><div class="modal" id="resetPasswordModal"><div class="panel" style="max-width:420px"><div class="panel-head"><h2 id="passwordSetupTitle">Set your password</h2></div><p class="muted" id="passwordSetupIntro">Create a password for your Lynn’s Moreish account to finish accepting your invitation.</p><div class="field"><label>New password</label><input id="newAdminPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label>Confirm new password</label><input id="confirmAdminPassword" type="password" autocomplete="new-password" minlength="8"></div><button class="btn primary" id="resetPasswordButton" onclick="saveNewAdminPassword()">Save password</button><p id="resetPasswordMessage" class="muted" role="alert"></p></div></div>
+<div class="modal" id="branchManagerModal"><div class="panel"><div class="panel-head"><h2 id="branchManagerTitle">Branch Manager</h2><button class="btn outline" onclick="signOutAdmin()">Sign out</button></div><div class="notice">You can view and update stock only for your assigned branch.</div><div id="branchManagerInventory"><p class="muted">Loading your branch stock…</p></div><div class="field"><label>Stock item</label><select id="managerStockItem"><option value="">Choose an item</option></select></div><div class="field"><label>Action</label><select id="managerStockAction" onchange="updateManagerMovementTypes()"><option value="add">Add stock</option><option value="remove">Remove stock</option></select></div><div class="field"><label>Movement type</label><select id="managerStockType"><option value="purchase">Purchase</option><option value="adjustment">Adjustment</option></select></div><div class="field"><label>Quantity</label><input id="managerStockQuantity" type="number" min="0.001" step="any" placeholder="Enter quantity"></div><div class="field"><label>Unit cost (optional)</label><input id="managerStockCost" type="number" min="0" step="any" placeholder="Enter unit cost"></div><div class="field"><label>Notes (optional)</label><input id="managerStockNotes" type="text" placeholder="Supplier or reason"></div><button class="btn primary" id="managerStockSave" onclick="saveManagerStockMovement()">Save stock movement</button><p id="managerStockMessage" class="muted" role="status"></p></div></div>
 <div class="modal" id="adminModal"><div class="panel"><div class="panel-head"><h2>Website management</h2><div class="row" style="flex:0 0 auto"><button class="btn outline" onclick="signOutAdmin()">Sign out</button><button class="close" onclick="closeModal('adminModal')">✕</button></div></div>
 <div class="notice">Menu items and website contact settings are saved to your shared Supabase database.</div>
 <div class="admin-tabs"><button class="active" onclick="showTab('items',this)">Menu</button><button onclick="showTab('orders',this)">Orders</button><button onclick="showTab('inventory',this)">Inventory</button><button onclick="showTab('reviews',this)">Reviews</button><button onclick="showTab('estimates',this)">Event Estimates</button><button onclick="showTab('promotions',this)">Promotions</button><button onclick="showTab('settings',this)">Settings</button></div>
@@ -460,6 +462,18 @@ async function refreshCustomerAccount(){
  if(!orders||!orders.length){history.innerHTML='<p class="muted">No account-linked orders yet. Sign in before placing your next order.</p>';return;}
  history.innerHTML=orders.map(o=>'<div class="notice" style="margin:10px 0"><strong>'+esc(o.order_number||"Order")+'</strong><br><span class="muted">Status: '+esc(o.status||"Pending")+' · '+money(o.total||0)+'</span><br><small>'+esc(o.created_at?new Date(o.created_at).toLocaleDateString():"")+'</small></div>').join("");
 }
+async function sendCustomerPasswordRecovery(){
+ const email=document.getElementById("customerAccountEmail").value.trim();
+ const message=document.getElementById("customerAccountMessage");
+ if(!email){message.textContent="Enter your account email address first.";return;}
+ message.textContent="Sending password reset email…";
+ try{
+  const redirectTo=window.location.origin+window.location.pathname;
+  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});
+  if(error)throw error;
+  message.textContent="If an account exists for this email, a password reset link has been sent. Check your inbox.";
+ }catch(e){message.textContent=e.message||"Could not send the password reset email. Please try again later.";}
+}
 async function customerSignIn(){
  const email=document.getElementById("customerAccountEmail").value.trim();
  const password=document.getElementById("customerAccountPassword").value;
@@ -513,29 +527,34 @@ async function customerSignOut(){
  }catch(e){alert(e.message||"Could not sign out.");}
 }
 
+let managerBranchId=null;
 async function openAdmin(){
  const {data:{session}}=await db.auth.getSession();
  if(!session){document.getElementById("loginError").textContent="";document.getElementById("loginModal").classList.add("show");return;}
- const {data:adminRecord,error}=await db.from("admin_users").select("user_id").eq("user_id",session.user.id).maybeSingle();
- if(error||!adminRecord){
-  alert("This account is not authorised to manage the website. Please sign in with an administrator account.");
-  await db.auth.signOut();
-  return;
+ let isCentralOwner=false;
+ try{const {data,error}=await db.rpc("is_lynnsmoreish_admin");if(error)throw error;isCentralOwner=!!data;}catch(e){console.error("Could not verify Central Owner access",e);}
+ if(!isCentralOwner){
+  const {data:assignments,error}=await db.from("branch_staff").select("branch_id,role,branches(name)").eq("user_id",session.user.id);
+  if(error||!assignments||!assignments.length){alert("This account has not been assigned a branch manager role. Please contact the Central Owner.");await db.auth.signOut();return;}
+  if(assignments.length>1){alert("This account has more than one branch assignment. Please ask the Central Owner to review it before signing in.");await db.auth.signOut();return;}
+  managerSession=session;managerBranchId=assignments[0].branch_id;
+  closeCustomerAccount();closeModal("loginModal");closeModal("adminModal");
+  document.getElementById("branchManagerTitle").textContent=(assignments[0].branches?.name||"Assigned Branch")+" — Manager";
+  document.getElementById("branchManagerModal").classList.add("show");
+  await loadManagerBranchStock();return;
  }
- adminSession=session;
- closeCustomerAccount();
- closeModal("loginModal");
+ adminSession=session;managerSession=null;managerBranchId=null;
+ closeCustomerAccount();closeModal("loginModal");closeModal("branchManagerModal");
  document.getElementById("adminModal").classList.add("show");
  document.getElementById("waNumber").value=settings.wa;
  document.getElementById("hours").value=settings.hours;
  document.getElementById("location").value=settings.location;
- // Show the admin panel immediately; a slow or unavailable data request must not
- // leave the administrator looking at a blank page.
  try{await loadAdminMenu();}catch(e){console.error("Admin menu load:",e);}
  try{await loadSiteSettings();}catch(e){console.error("Site settings load:",e);}
  try{await loadAdminOrders();}catch(e){console.error("Admin orders load:",e);}
  try{await loadBusinessRules();}catch(e){console.error("Business rules load:",e);}
 }
+
 async function sendPasswordRecovery(){
  const email=document.getElementById("adminEmail").value.trim();
  const errorEl=document.getElementById("loginError");
@@ -575,13 +594,32 @@ async function signInAdmin(){
  if(!email||!password){errorEl.textContent="Enter your email and password.";return;}
  button.disabled=true;button.textContent="Signing in…";errorEl.textContent="";
  try{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;
- const {data:record,error:checkError}=await db.from("admin_users").select("user_id").eq("user_id",data.user.id).maybeSingle();
- if(checkError||!record){await db.auth.signOut();throw new Error("This account is not on the authorised administrator list.");}
- adminSession=data.session;closeModal("loginModal");await openAdmin();
+  await openAdmin();
  }catch(e){errorEl.textContent=e.message||"Sign-in failed. Please try again.";}
  finally{button.disabled=false;button.textContent="Sign in";document.getElementById("adminPassword").value="";}
 }
-async function signOutAdmin(){await db.auth.signOut();adminSession=null;closeModal("adminModal");}
+async function signOutAdmin(){await db.auth.signOut();adminSession=null;managerSession=null;managerBranchId=null;closeModal("adminModal");closeModal("branchManagerModal");}
+let managerSession=null;
+async function loadManagerBranchStock(){
+ const host=document.getElementById("branchManagerInventory");host.innerHTML="<p class=\"muted\">Loading your branch stock…</p>";
+ try{
+  const {data,error}=await db.from("branch_inventory").select("inventory_item_id,current_stock,reorder_level,cost_per_unit,inventory_items(name,item_type,unit,is_active)").eq("branch_id",managerBranchId).order("inventory_item_id");
+  if(error)throw error;
+  const rows=(data||[]).filter(r=>r.inventory_items);
+  const sel=document.getElementById("managerStockItem");sel.innerHTML='<option value="">Choose an item</option>'+rows.filter(r=>r.inventory_items.is_active!==false).map(r=>`<option value="${r.inventory_item_id}">${esc(r.inventory_items.name)} (${esc(r.inventory_items.unit||"unit")})</option>`).join("");
+  host.innerHTML=rows.length?rows.map(r=>`<article class="order-card"><strong>${esc(r.inventory_items.name)}</strong><p>${Number(r.current_stock||0)} ${esc(r.inventory_items.unit||"")} in stock · Reorder at ${Number(r.reorder_level||0)}</p></article>`).join(""):"<p class=\"muted\">No stock items are assigned to this branch yet.</p>";
+ }catch(e){host.innerHTML=`<p class=\"muted\">Could not load branch stock: ${esc(e.message||"Check branch inventory permissions.")}</p>`;}
+}
+function updateManagerMovementTypes(){const a=document.getElementById("managerStockAction").value;document.getElementById("managerStockType").innerHTML=a==="add"?'<option value="purchase">Purchase</option><option value="adjustment">Adjustment</option>':'<option value="waste">Waste</option><option value="adjustment">Adjustment</option>'; }
+async function saveManagerStockMovement(){
+ const msg=document.getElementById("managerStockMessage"),btn=document.getElementById("managerStockSave");
+ if(!managerSession||!managerBranchId){msg.textContent="Your branch session has expired. Please sign in again.";return;}
+ const itemId=Number(document.getElementById("managerStockItem").value),qty=Number(document.getElementById("managerStockQuantity").value),action=document.getElementById("managerStockAction").value,type=document.getElementById("managerStockType").value,cost=document.getElementById("managerStockCost").value,notes=document.getElementById("managerStockNotes").value.trim();
+ if(!itemId||!Number.isFinite(qty)||qty<=0){msg.textContent="Choose an item and enter a quantity greater than zero.";return;}
+ btn.disabled=true;msg.textContent="Saving stock movement…";
+ try{const {data,error}=await db.rpc("record_branch_stock_movement",{p_branch_id:managerBranchId,p_inventory_item_id:itemId,p_action:action,p_quantity:qty,p_movement_type:type,p_notes:notes||null,p_unit_cost:cost===""?null:Number(cost)});if(error)throw error;document.getElementById("managerStockQuantity").value="";document.getElementById("managerStockCost").value="";document.getElementById("managerStockNotes").value="";msg.textContent=`Stock movement saved. New balance: ${Number(data).toLocaleString()}.`;await loadManagerBranchStock();}
+ catch(e){msg.textContent=e.message||"Could not save stock movement.";}finally{btn.disabled=false;}
+}
 function showPasswordSetup(isInvite){
  closeModal("loginModal");
  document.getElementById("passwordSetupTitle").textContent=isInvite?"Create your account password":"Choose a new password";
@@ -589,15 +627,15 @@ function showPasswordSetup(isInvite){
  document.getElementById("resetPasswordMessage").textContent="";
  document.getElementById("resetPasswordModal").classList.add("show");
 }
-const inviteOrRecoveryInUrl=()=>/type=(invite|recovery)/i.test(window.location.hash);
+const inviteOrRecoveryInUrl=()=>/type=(invite|recovery)/i.test(window.location.hash)||new URLSearchParams(window.location.search).has("code");
 db.auth.onAuthStateChange((event,session)=>{
  if(event==="SIGNED_OUT"){adminSession=null;closeModal("adminModal");}
  if(event==="PASSWORD_RECOVERY") showPasswordSetup(false);
  // Supabase invitation links establish a session and return with type=invite.
- if(event==="SIGNED_IN" && session && /type=invite/i.test(window.location.hash)) showPasswordSetup(true);
+ if(event==="SIGNED_IN" && session && (/type=invite/i.test(window.location.hash)||new URLSearchParams(window.location.search).has("code"))) showPasswordSetup(true);
 });
 // Also handle invitation/recovery sessions if the auth event fired before this page check.
-(async()=>{try{const {data:{session}}=await db.auth.getSession();if(session && inviteOrRecoveryInUrl())showPasswordSetup(/type=invite/i.test(window.location.hash));}catch(e){console.warn("Could not inspect invitation/recovery session",e);}})();
+(async()=>{try{const {data:{session}}=await db.auth.getSession();if(session && inviteOrRecoveryInUrl())showPasswordSetup(/type=invite/i.test(window.location.hash)||new URLSearchParams(window.location.search).has("code"));}catch(e){console.warn("Could not inspect invitation/recovery session",e);}})();
 function closeModal(id){document.getElementById(id).classList.remove("show")}
 function showTab(tab,btn){["items","orders","inventory","reviews","estimates","promotions","settings"].forEach(t=>{const el=document.getElementById(t+"Tab");if(el)el.style.display=tab===t?"block":"none"});document.querySelectorAll(".admin-tabs button").forEach(b=>b.classList.remove("active"));btn.classList.add("active");if(tab==="orders")loadAdminOrders();if(tab==="inventory")loadInventory();if(tab==="reviews")loadAdminReviews();if(tab==="estimates")loadAdminEstimates();if(tab==="promotions")loadPromotions()}
 function renderAdmin(){let el=document.getElementById("adminItems");if(!el)return;el.innerHTML=menu.map(x=>`<div class="admin-row"><div><strong>${esc(x.name)}</strong><br><small>${money(x.price)} · ${x.available===false?"Unavailable":"Available"}</small></div><div><button class="btn outline" onclick="editItem(${x.id})">Edit</button> <button class="btn outline" onclick="toggleAvailability(${x.id})">${x.available===false?"Make available":"Hide"}</button> <button class="btn outline" onclick="deleteItem(${x.id})">Delete</button></div></div>`).join("")}
