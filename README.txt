@@ -1,3 +1,1 @@
-Lynn's Moreish customer website targeted button-routing fix.
-Replace the root index.html in the GitHub repository connected to Cloudflare Pages project lynns-moreish-test.
-This update makes My Order close the account modal before opening the cart, and My Account close the cart before opening the account modal. It also removes the public footer Manage Website button.
+Lynn's Moreish customer website - targeted My Account button binding fix. Replace the root index.html in the lynns-moreish-test GitHub repository on main. Cloudflare Pages will deploy automatically. No Supabase, Paystack, order, tax, or database configuration was changed. Built from the current locally available index_latest.html source; compare against the live main branch before committing if it has changed since that copy was obtained.
