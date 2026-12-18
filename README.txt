@@ -1,1 +1,6 @@
-Lynn's Moreish customer website - targeted My Account button binding fix. Replace the root index.html in the lynns-moreish-test GitHub repository on main. Cloudflare Pages will deploy automatically. No Supabase, Paystack, order, tax, or database configuration was changed. Built from the current locally available index_latest.html source; compare against the live main branch before committing if it has changed since that copy was obtained.
+Lynn's Moreish customer website - account button fix
+
+This package contains the updated customer website index.html.
+Deploy to the existing lynns-moreish-test Cloudflare Pages project only.
+Do not deploy to lynns-moreish-management.
+Keep a backup of the current production deployment.
