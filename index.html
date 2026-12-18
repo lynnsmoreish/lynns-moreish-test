@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#111111">
-<title>Lynn’s Moreish | Management Portal</title>
+<title>Lynn's Moreish | Good Food. Great Taste.</title>
 <style>
 :root{--ink:#111;--red:#c9232c;--paper:#fff;--muted:#707070;--line:#e9e9e9;--soft:#f7f5f4}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:var(--paper)}
@@ -179,38 +179,8 @@ html{scroll-behavior:smooth;scroll-padding-top:112px}
 @media(max-width:350px){.adinkra-trim .adinkra-unit span{font-size:6px}.adinkra-trim{gap:4px}.adinkra-trim .trim-dot{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
-
-<style id="management-portal-theme">
-:root{--ink:#171717;--red:#cf202e;--orange:#f39a16;--paper:#fffaf5}
-html,body{min-height:100%;background:#151719!important}
-body{font-family:Inter,Arial,Helvetica,sans-serif;background:radial-gradient(circle at 15% 15%,rgba(207,32,46,.18),transparent 35%),radial-gradient(circle at 85% 85%,rgba(243,154,22,.15),transparent 34%),#151719!important}
-body>*:not(.modal):not(script):not(style):not(#managerPortalLanding){display:none!important}
-#managerPortalLanding{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 18px;position:relative;overflow:hidden;color:#fff;text-align:center}
-#managerPortalLanding:before,#managerPortalLanding:after{content:"";position:absolute;border-radius:50%;border:1px solid rgba(243,154,22,.28);width:360px;height:360px;animation:portalOrbit 18s linear infinite}
-#managerPortalLanding:after{width:520px;height:520px;border-color:rgba(207,32,46,.24);animation-direction:reverse;animation-duration:26s}
-.portal-card{position:relative;z-index:1;width:min(560px,100%);padding:34px 26px;border:1px solid rgba(255,255,255,.13);border-radius:26px;background:rgba(25,27,29,.88);box-shadow:0 24px 80px rgba(0,0,0,.42);backdrop-filter:blur(12px);animation:portalRise .8s ease both}
-.portal-logo{width:min(230px,65vw);height:190px;object-fit:contain;background:#fff;border-radius:18px;padding:8px;box-shadow:0 10px 35px rgba(0,0,0,.22);animation:portalLogoIn 1s ease both}
-.portal-kicker{margin:22px 0 8px;color:#f5a623;font-size:11px;font-weight:800;letter-spacing:.24em;text-transform:uppercase}
-.portal-card h1{margin:0;color:#fff;font-size:clamp(28px,6vw,42px);letter-spacing:-.04em}
-.portal-card p{color:#d5d5d5;line-height:1.6;margin:12px auto 0;max-width:390px}
-.portal-accent{height:4px;width:86px;margin:22px auto 0;border-radius:10px;background:linear-gradient(90deg,#cf202e,#f39a16);animation:accentGlow 2.8s ease-in-out infinite}
-#loginModal,#resetPasswordModal,#branchManagerModal,#adminModal{z-index:30}
-#loginModal.show,#resetPasswordModal.show{background:rgba(5,6,7,.78);backdrop-filter:blur(8px)}
-#loginModal .panel,#resetPasswordModal .panel{border:1px solid #f1dfd0;border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.4);animation:portalRise .35s ease both}
-#loginModal .panel-head h2{color:#171717}
-#loginModal .btn.primary,#resetPasswordModal .btn.primary{background:linear-gradient(100deg,#c9232c,#e0442d);border-radius:9px}
-#branchManagerModal .panel,#adminModal .panel{border-radius:18px}
-@keyframes portalRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
-@keyframes portalLogoIn{from{opacity:0;transform:scale(.92) rotate(-2deg)}to{opacity:1;transform:scale(1) rotate(0)}}
-@keyframes portalOrbit{to{transform:rotate(360deg)}}
-@keyframes accentGlow{0%,100%{filter:brightness(1);width:86px}50%{filter:brightness(1.35);width:124px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
-</style>
-
 </head>
 <body>
-<div id="managerPortalLanding"><div class="portal-card"><img class="portal-logo" src="assets/lynns-moreish-logo.png" alt="Lynn’s Moreish logo without phone numbers"><div class="portal-kicker">Secure business access</div><h1>Management Portal</h1><p>One place to manage orders, branches, inventory and your team.</p><div class="portal-accent"></div></div></div>
-
 <div class="topbar">FRESHLY PREPARED • MADE WITH LOVE • AFIENYA</div>
 <div class="adinkra-trim" aria-label="Four Ghanaian Adinkra symbols: Sankofa, Duafe, Akoma and Nkyinkyim">
  <span class="adinkra-unit" title="Sankofa — learn from the past"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17c3-7 8-10 14-8-1 3-3 5-6 6 2 1 4 1 6 0-2 4-7 5-11 2l-3 2z"/><path d="M14 9c-1-3 1-5 4-5-1 2-1 3 1 4M8 14l-3-4"/></svg><span>SANKOFA</span></span>
@@ -276,7 +246,7 @@ body>*:not(.modal):not(script):not(style):not(#managerPortalLanding){display:non
  </div>
 </div></div>
 
-<div class="modal" id="loginModal"><div class="panel" style="max-width:420px"><div class="panel-head"><h2>Management Portal sign in</h2></div><p class="muted">Sign in with your authorised Lynn’s Moreish management account.</p><div class="field"><label>Email address</label><input id="adminEmail" type="email" autocomplete="username" required></div><div class="field"><label>Password</label><input id="adminPassword" type="password" autocomplete="current-password" required></div><button class="btn primary" id="loginButton" onclick="signInAdmin()">Sign in</button><p><button type="button" class="outline btn" onclick="sendPasswordRecovery()">Forgot password?</button></p><p id="loginError" class="muted" role="alert"></p></div></div><div class="modal" id="resetPasswordModal"><div class="panel" style="max-width:420px"><div class="panel-head"><h2 id="passwordSetupTitle">Set your password</h2></div><p class="muted" id="passwordSetupIntro">Create a password for your Lynn’s Moreish account to finish accepting your invitation.</p><div class="field"><label>New password</label><input id="newAdminPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label>Confirm new password</label><input id="confirmAdminPassword" type="password" autocomplete="new-password" minlength="8"></div><button class="btn primary" id="resetPasswordButton" onclick="saveNewAdminPassword()">Save password</button><p id="resetPasswordMessage" class="muted" role="alert"></p></div></div>
+<div class="modal" id="loginModal"><div class="panel" style="max-width:420px"><div class="panel-head"><h2>Administrator sign in</h2><button class="close" onclick="closeModal('loginModal')">✕</button></div><p class="muted">Sign in with your authorised Lynn’s Moreish administrator account.</p><div class="field"><label>Email address</label><input id="adminEmail" type="email" autocomplete="username" required></div><div class="field"><label>Password</label><input id="adminPassword" type="password" autocomplete="current-password" required></div><button class="btn primary" id="loginButton" onclick="signInAdmin()">Sign in</button><p><button type="button" class="outline btn" onclick="sendPasswordRecovery()">Forgot password?</button></p><p id="loginError" class="muted" role="alert"></p></div></div><div class="modal" id="resetPasswordModal"><div class="panel" style="max-width:420px"><div class="panel-head"><h2 id="passwordSetupTitle">Set your password</h2></div><p class="muted" id="passwordSetupIntro">Create a password for your Lynn’s Moreish account to finish accepting your invitation.</p><div class="field"><label>New password</label><input id="newAdminPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label>Confirm new password</label><input id="confirmAdminPassword" type="password" autocomplete="new-password" minlength="8"></div><button class="btn primary" id="resetPasswordButton" onclick="saveNewAdminPassword()">Save password</button><p id="resetPasswordMessage" class="muted" role="alert"></p></div></div>
 <div class="modal" id="branchManagerModal"><div class="panel"><div class="panel-head"><h2 id="branchManagerTitle">Branch Manager</h2><button class="btn outline" onclick="signOutAdmin()">Sign out</button></div><div class="notice">You can view and manage customer orders and stock only for your assigned branch.</div><div class="row" style="align-items:center;margin:14px 0"><h3 style="margin:0">Customer orders</h3><button class="btn outline" onclick="loadManagerBranchOrders()">Refresh orders</button></div><div class="orders-toolbar"><input id="managerOrderSearch" placeholder="Search order, customer or phone" oninput="renderManagerBranchOrders()"><select id="managerOrderStatusFilter" onchange="renderManagerBranchOrders()"><option value="all">All statuses</option><option value="pending">Pending</option><option value="preparing">Preparing</option><option value="ready">Ready</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option></select></div><div id="managerBranchOrders" class="admin-list"><p class="muted">Loading your branch orders…</p></div><hr style="margin:22px 0"><h3>Branch inventory</h3><div id="branchManagerInventory"><p class="muted">Loading your branch stock…</p></div><div class="field"><label>Stock item</label><select id="managerStockItem"><option value="">Choose an item</option></select></div><div class="field"><label>Action</label><select id="managerStockAction" onchange="updateManagerMovementTypes()"><option value="add">Add stock</option><option value="remove">Remove stock</option></select></div><div class="field"><label>Movement type</label><select id="managerStockType"><option value="purchase">Purchase</option><option value="adjustment">Adjustment</option></select></div><div class="field"><label>Quantity</label><input id="managerStockQuantity" type="number" min="0.001" step="any" placeholder="Enter quantity"></div><div class="field"><label>Unit cost (optional)</label><input id="managerStockCost" type="number" min="0" step="any" placeholder="Enter unit cost"></div><div class="field"><label>Notes (optional)</label><input id="managerStockNotes" type="text" placeholder="Supplier or reason"></div><button class="btn primary" id="managerStockSave" onclick="saveManagerStockMovement()">Save stock movement</button><p id="managerStockMessage" class="muted" role="status"></p></div></div>
 <div class="modal" id="adminModal"><div class="panel"><div class="panel-head"><h2>Website management</h2><div class="row" style="flex:0 0 auto"><button class="btn outline" onclick="signOutAdmin()">Sign out</button><button class="close" onclick="closeModal('adminModal')">✕</button></div></div>
 <div class="notice">Menu items and website contact settings are saved to your shared Supabase database.</div>
@@ -336,8 +306,6 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 function addToCart(id){let item=menu.find(x=>x.id===id);if(item){cart.push(item);updateCart();}}
 function updateCart(){document.getElementById("cartCount").textContent=cart.length;document.getElementById("cartCount2").textContent=cart.length}
 function openCart(){
- // Only one customer modal should be open at a time. Close My Account first
- // so it cannot remain layered above/below the order panel.
  const accountModal=document.getElementById("customerAccountModal");
  if(accountModal)accountModal.classList.remove("show");
  renderCart();
@@ -447,7 +415,8 @@ window.addEventListener("load",()=>{handlePaystackReturn().catch(e=>console.erro
 
 // Customer account actions. These handlers are required by the My Account button.
 function openCustomerAccount(){
- // My Account must replace the My Order panel, not open behind it.
+ // Keep customer panels mutually exclusive: My Account must replace My Order,
+ // not appear behind it or leave the checkout panel covering the account.
  const cartModal=document.getElementById("cartModal");
  if(cartModal)cartModal.classList.remove("show");
  const modal=document.getElementById("customerAccountModal");
@@ -898,41 +867,7 @@ function updateEstimateTotal(){const total=getEstimateLines().reduce((sum,x)=>su
 function estimateDocumentHtml(title,details,lines,total,disclaimer){
  const detailRows=details.map(([k,v])=>"<div><strong>"+esc(k)+":</strong> "+esc(v||"—")+"</div>").join("");
  const itemRows=lines.map(x=>"<tr><td>"+esc(x.item_name)+"</td><td>"+Number(x.quantity)+"</td><td>"+money(x.unit_price)+"</td><td>"+money(x.line_total)+"</td></tr>").join("");
- return "<!doctype html><html><head><meta charset=\"utf-8\"><title>"+esc(title)+"</title><style>body{font-family:Arial,sans-serif;color:#222;padding:32px;max-width:800px;margin:auto}h1{color:#b4232c;margin-bottom:4px}.muted{color:#666;font-size:13px}.meta{line-height:1.8;margin:22px 0}table{width:100%;border-collapse:collapse;margin:20px 0}th,td{border-bottom:1px solid #ddd;padding:10px;text-align:left}th{background:#f5f2f0}.total{text-align:right;font-size:20px;font-weight:bold;margin-top:18px}.note{margin-top:28px;padding:14px;background:#fff5e8;border-left:4px solid #d88a24;font-size:13px}footer{margin-top:35px;border-top:1px solid #ddd;padding-top:12px;color:#666;font-size:12px}@media print{body{padding:0}}</style></head><body><h1>Lynn’s Moreish</h1><div class=\"muted\">Good food. Great taste. Pure Moreishness. · Afienya, Ghana</div><h2>"+esc(title)+"</h2><div class=\"meta\">"+detailRows+"</div><table><thead><tr><th>Item</th><th>Quantity</th><th>Unit price</th><th>Amount</th></tr></thead><tbody>"+itemRows+"</tbody></table><div class=\"total\">Total: "+money(total)+"</div><div class=\"note\">"+esc(disclaimer)+"</div><footer>Thank you for considering Lynn’s Moreish. Please contact our team to confirm details.</footer><script>window.onload=()=>setTimeout(()=>window.print(),300)<\\/script>
-<script id="management-auto-refresh">
-(function(){
- let refreshBusy=false;
- async function refreshManagementViews(){
-  if(refreshBusy||document.visibilityState==='hidden')return;
-  const managerOpen=document.getElementById('branchManagerModal')?.classList.contains('show');
-  const adminOpen=document.getElementById('adminModal')?.classList.contains('show');
-  if(!managerOpen&&!adminOpen)return;
-  refreshBusy=true;
-  try{
-   if(managerOpen){
-    await window.loadManagerBranchOrders?.();
-    await window.loadManagerBranchStock?.();
-   }else if(adminOpen){
-    const ordersTab=document.getElementById('ordersTab');
-    const inventoryTab=document.getElementById('inventoryTab');
-    if(ordersTab&&ordersTab.style.display!=='none')await window.loadAdminOrders?.();
-    if(inventoryTab&&inventoryTab.style.display!=='none')await window.loadInventory?.();
-   }
-  }catch(e){console.warn('Management auto-refresh:',e)}
-  finally{refreshBusy=false}
- }
- window.addEventListener('load',async()=>{
-  try{const {data:{session}}=await db.auth.getSession();
-   if(session){await openAdmin();}
-   else if(!inviteOrRecoveryInUrl())document.getElementById('loginModal')?.classList.add('show');
-  }catch(e){document.getElementById('loginModal')?.classList.add('show')}
-  setInterval(refreshManagementViews,30000);
- });
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshManagementViews()});
-})();
-</script>
-
-</body></html>";
+ return "<!doctype html><html><head><meta charset=\"utf-8\"><title>"+esc(title)+"</title><style>body{font-family:Arial,sans-serif;color:#222;padding:32px;max-width:800px;margin:auto}h1{color:#b4232c;margin-bottom:4px}.muted{color:#666;font-size:13px}.meta{line-height:1.8;margin:22px 0}table{width:100%;border-collapse:collapse;margin:20px 0}th,td{border-bottom:1px solid #ddd;padding:10px;text-align:left}th{background:#f5f2f0}.total{text-align:right;font-size:20px;font-weight:bold;margin-top:18px}.note{margin-top:28px;padding:14px;background:#fff5e8;border-left:4px solid #d88a24;font-size:13px}footer{margin-top:35px;border-top:1px solid #ddd;padding-top:12px;color:#666;font-size:12px}@media print{body{padding:0}}</style></head><body><h1>Lynn’s Moreish</h1><div class=\"muted\">Good food. Great taste. Pure Moreishness. · Afienya, Ghana</div><h2>"+esc(title)+"</h2><div class=\"meta\">"+detailRows+"</div><table><thead><tr><th>Item</th><th>Quantity</th><th>Unit price</th><th>Amount</th></tr></thead><tbody>"+itemRows+"</tbody></table><div class=\"total\">Total: "+money(total)+"</div><div class=\"note\">"+esc(disclaimer)+"</div><footer>Thank you for considering Lynn’s Moreish. Please contact our team to confirm details.</footer><script>window.onload=()=>setTimeout(()=>window.print(),300)<\\/script></body></html>";
 }
 function openPrintDocument(html){const w=window.open("","_blank");if(!w){alert("Please allow pop-ups to download or print your PDF.");return}w.document.open();w.document.write(html);w.document.close()}
 function downloadEventEstimate(){const lines=getEstimateLines();if(!lines.length){alert("Please enter a quantity for at least one menu item.");return}const total=lines.reduce((a,x)=>a+x.line_total,0);const details=[["Prepared for",document.getElementById("eventCustomerName").value.trim()||"Customer"],["Phone",document.getElementById("eventPhone").value.trim()],["Event",document.getElementById("eventType").value],["Event date",document.getElementById("eventDate").value],["Location",document.getElementById("eventLocation").value.trim()],["Guests",document.getElementById("eventGuests").value]];openPrintDocument(estimateDocumentHtml("Event Catering Estimate",details,lines,total,"PRELIMINARY ESTIMATE ONLY — This is an instant estimate based on current menu prices, not a confirmed booking or final quotation. Lynn’s Moreish will review your request and confirm the final quotation."))}
