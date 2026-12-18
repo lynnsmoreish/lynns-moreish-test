@@ -178,6 +178,145 @@ html{scroll-behavior:smooth;scroll-padding-top:112px}
 }
 @media(max-width:350px){.adinkra-trim .adinkra-unit span{font-size:6px}.adinkra-trim{gap:4px}.adinkra-trim .trim-dot{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+
+/* === Lynn's Moreish: premium animated customer experience === */
+:root{
+ --lm-red:#c9232c;--lm-orange:#f29a38;--lm-gold:#ffc56b;
+ --lm-cream:#fffaf4;--lm-ink:#211914;--lm-shadow:0 24px 70px rgba(34,20,12,.20)
+}
+@keyframes lm-gradient-flow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes lm-header-glow{0%,100%{opacity:.55;transform:translateX(-8%)}50%{opacity:1;transform:translateX(8%)}}
+@keyframes lm-rise{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes lm-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes lm-shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@keyframes lm-pulse{0%,100%{box-shadow:0 0 0 0 rgba(242,154,56,.0)}50%{box-shadow:0 0 0 7px rgba(242,154,56,.10)}}
+
+header{
+ position:sticky;top:0;z-index:20;isolation:isolate;
+ background:rgba(255,250,244,.94);backdrop-filter:blur(16px);
+ border-bottom:1px solid rgba(201,35,44,.12);
+ box-shadow:0 9px 28px rgba(36,20,12,.09);
+}
+header:before{
+ content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:3px;
+ background:linear-gradient(90deg,#171412,#c9232c,#f29a38,#ffc56b,#c9232c,#171412);
+ background-size:250% 100%;animation:lm-gradient-flow 8s ease infinite;
+}
+header:after{
+ content:"";position:absolute;pointer-events:none;left:8%;right:8%;bottom:-1px;height:1px;
+ background:linear-gradient(90deg,transparent,#f29a38,#c9232c,#f29a38,transparent);
+ opacity:.7;animation:lm-header-glow 5s ease-in-out infinite;
+}
+.site-nav a[data-page-link],.site-nav button{transition:color .25s ease,transform .25s ease,box-shadow .25s ease}
+.site-nav a[data-page-link]:hover{transform:translateY(-2px);text-decoration:none}
+.site-nav .btn{box-shadow:0 5px 16px rgba(34,20,12,.09)}
+.site-nav .btn.primary,.site-nav .btn.dark{background-size:220% 220%;animation:lm-gradient-flow 9s ease infinite}
+.topbar{background:linear-gradient(100deg,#171412,#35231b,#8e2027,#35231b,#171412);background-size:220% 220%;animation:lm-gradient-flow 16s ease infinite}
+.adinkra-trim{position:relative}
+.adinkra-trim:after{content:"";position:absolute;inset:0 auto 0 -35%;width:24%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.13),transparent);transform:skewX(-20deg);animation:lm-shimmer 8s linear infinite}
+
+#cartModal .panel,#customerAccountModal .panel,#loginModal .panel{
+ position:relative;overflow:auto;isolation:isolate;
+ border:1px solid rgba(255,255,255,.75);border-radius:24px;
+ background:linear-gradient(145deg,#fffefa 0%,#fff7ef 58%,#fff 100%);
+ box-shadow:var(--lm-shadow);animation:lm-rise .42s cubic-bezier(.2,.8,.2,1) both;
+}
+#cartModal .panel:before,#customerAccountModal .panel:before,#loginModal .panel:before{
+ content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:7px;
+ background:linear-gradient(90deg,#171412,#c9232c,#f29a38,#ffc56b,#c9232c);
+ background-size:220% 100%;animation:lm-gradient-flow 7s ease infinite;
+}
+#cartModal .panel{width:min(720px,100%);padding:clamp(20px,4vw,34px);max-height:min(92vh,900px)}
+#cartModal .panel-head,#customerAccountModal .panel-head,#loginModal .panel-head{
+ padding:10px 0 17px;border-bottom:1px solid #f0e5da;margin-bottom:16px;
+}
+#cartModal .panel-head h2,#customerAccountModal .panel-head h2,#loginModal .panel-head h2{
+ font-size:clamp(23px,4vw,30px);letter-spacing:-.04em;color:#241a15
+}
+#cartModal .field,#customerAccountModal .field,#loginModal .field{gap:8px;margin:15px 0}
+#cartModal .field label,#customerAccountModal .field label,#loginModal .field label{
+ color:#4b352a;font-size:13px;font-weight:800;letter-spacing:.015em
+}
+#cartModal .field input,#cartModal .field textarea,#customerAccountModal .field input,#loginModal .field input{
+ min-height:48px;border:1px solid #e6d8cb;border-radius:12px;padding:13px 14px;
+ background:rgba(255,255,255,.92);transition:border-color .2s,box-shadow .2s,transform .2s;
+}
+#cartModal .field textarea{min-height:76px}
+#cartModal .field input:focus,#cartModal .field textarea:focus,#customerAccountModal .field input:focus,#loginModal .field input:focus{
+ outline:0;border-color:#d23a3f;box-shadow:0 0 0 4px rgba(201,35,44,.10);transform:translateY(-1px)
+}
+#cartModal .row{align-items:center;margin-top:18px;padding:17px;border-radius:16px;background:linear-gradient(110deg,#fff0e2,#fff8f1 55%,#fff0e8);border:1px solid #f1dfcf}
+#cartModal #cartTotal{font-size:clamp(18px,3vw,23px);color:#9e1d25;letter-spacing:-.025em}
+#cartModal .row .btn.primary,#customerAccountModal .row .btn,#loginModal .btn.primary{
+ min-height:48px;border-radius:12px;background:linear-gradient(110deg,#b51e27,#d52c35,#ed8b2e,#c9232c);
+ background-size:240% 100%;box-shadow:0 9px 22px rgba(185,31,40,.22);
+ transition:transform .22s ease,box-shadow .22s ease;animation:lm-gradient-flow 8s ease infinite
+}
+#cartModal .row .btn.primary:hover,#customerAccountModal .row .btn:hover,#loginModal .btn.primary:hover{
+ transform:translateY(-3px);box-shadow:0 14px 28px rgba(185,31,40,.28)
+}
+#cartModal .notice{border:1px solid #f3d9b8;border-left:4px solid #e9942f;border-radius:12px;background:#fff8ec;padding:14px}
+#cartModal .muted{line-height:1.55}
+#cartLines:empty{display:none}
+#cartLines .cart-line{padding:14px 4px;border-bottom:1px solid #f0e7df}
+#cartLines .cart-line:last-child{border-bottom:0}
+#customerAccountModal .panel{width:min(620px,100%);padding:clamp(20px,4vw,34px);max-height:92vh}
+#customerAccountAuth{padding:8px 0 2px}
+#customerAccountAuth>p:first-child{padding:14px 16px;border-radius:13px;background:linear-gradient(110deg,#fff0e4,#fff8f1);color:#70594a;line-height:1.6}
+#customerAccountAuth .row{gap:12px;margin-top:18px}
+#customerAccountAuth .row .btn{flex:1}
+#customerAccountAuth>p button{border:0!important;background:transparent!important;color:#b51e27!important;padding:9px 2px!important;text-decoration:underline;text-underline-offset:4px}
+#customerAccountMessage{color:#a51e27;font-weight:650;min-height:18px}
+#customerAccountDashboard{
+ position:relative;padding:18px;border-radius:20px;
+ background:linear-gradient(135deg,#fff1e2 0%,#fff9f0 45%,#fdf0ed 100%);
+ border:1px solid #f2dfcf;animation:lm-rise .4s ease both
+}
+#customerAccountWelcome{font-weight:800;color:#38251b;font-size:17px;overflow-wrap:anywhere}
+#customerAccountDashboard .notice{
+ position:relative;overflow:hidden;border:0;border-radius:17px;padding:20px 22px;
+ color:white;background:linear-gradient(115deg,#191512 0%,#7e2027 52%,#e27d2c 100%);
+ box-shadow:0 12px 28px rgba(105,35,25,.19);animation:lm-float 5s ease-in-out infinite
+}
+#customerAccountDashboard .notice strong{font-size:17px;letter-spacing:.01em}
+#customerAccountDashboard .notice span{display:inline-block;margin-top:7px;font-size:clamp(22px,5vw,30px);font-weight:900;color:#ffe0a9}
+#customerAccountDashboard h3{margin:22px 0 12px;color:#38251b}
+#customerOrderHistory .order-card{
+ border:1px solid #f0dfd0;border-radius:14px;background:rgba(255,255,255,.9);
+ box-shadow:0 6px 18px rgba(56,34,20,.055);padding:15px;margin:10px 0;
+ transition:transform .2s ease,box-shadow .2s ease
+}
+#customerOrderHistory .order-card:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(56,34,20,.10)}
+#customerAccountDashboard>button{margin-top:16px;border-radius:11px}
+#loginModal .panel{width:min(460px,100%);padding:clamp(20px,4vw,32px)}
+#loginModal .panel>p.muted{line-height:1.6;padding:12px 14px;background:#fff3e8;border-radius:12px}
+#loginModal #loginButton{width:100%;margin-top:8px}
+#loginModal .panel>p:has(.outline){text-align:center}
+#loginModal .panel>p:has(.outline) .outline{border:0;background:transparent;color:#b51e27;text-decoration:underline}
+.modal.show{animation:none}
+.modal.show .panel{will-change:transform,opacity}
+.cart-fab{background:linear-gradient(110deg,#b51e27,#d52c35,#ed8b2e);background-size:220% 100%;animation:lm-gradient-flow 8s ease infinite, lm-pulse 4s ease-in-out infinite}
+.btn:focus-visible,.close:focus-visible{outline:3px solid rgba(242,154,56,.55);outline-offset:3px}
+@media(max-width:600px){
+ #cartModal{align-items:flex-end;padding:8px}
+ #cartModal .panel{width:100%;max-height:94vh;border-radius:22px 22px 14px 14px;padding:20px 16px}
+ #cartModal .row{flex-direction:column;align-items:stretch}
+ #cartModal .row>*{width:100%}
+ #customerAccountModal .panel,#loginModal .panel{padding:22px 17px;border-radius:22px}
+ #customerAccountDashboard{padding:14px}
+ #customerAccountAuth .row{flex-direction:column}
+ #customerAccountAuth .row .btn{width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+ header:before,header:after,.topbar,.adinkra-trim:after,.cart-fab,#customerAccountDashboard .notice,
+ #cartModal .panel:before,#customerAccountModal .panel:before,#loginModal .panel:before,
+ #cartModal .row .btn.primary,#customerAccountModal .row .btn,#loginModal .btn.primary{
+  animation:none!important
+ }
+ #cartModal .panel,#customerAccountModal .panel,#loginModal .panel{animation:none!important}
+}
+
 </style>
 </head>
 <body>
