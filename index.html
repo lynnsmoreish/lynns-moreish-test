@@ -330,6 +330,20 @@ header::after{
   #customerAccountModal>.panel{width:100%!important;max-height:calc(100dvh - 20px)!important;border-radius:18px!important}
 }
 
+
+/* Settings redesign: presentation-only layout; existing field IDs and save functions remain intact. */
+.settings-intro{padding:18px 20px;margin:4px 0 16px;border:1px solid rgba(201,35,44,.16);border-radius:18px;background:linear-gradient(120deg,rgba(201,35,44,.08),rgba(240,130,35,.07));}
+.settings-eyebrow,.settings-panel-heading>span{display:block;color:#b4232c;font-size:10px;font-weight:900;letter-spacing:1.6px;margin-bottom:6px}
+.settings-intro h3{margin:0 0 5px;font-size:22px}.settings-intro p{margin:0}
+.settings-layout{display:grid;grid-template-columns:minmax(190px,235px) minmax(0,1fr);gap:16px;align-items:start}
+.settings-nav{display:grid;gap:8px;position:sticky;top:12px}
+.settings-nav-btn{display:grid;grid-template-columns:30px 1fr;gap:2px 9px;align-items:center;text-align:left;padding:12px;border:1px solid #e8e2de;border-radius:13px;background:#fff;color:#252525;cursor:pointer;min-height:66px}
+.settings-nav-btn>span{grid-row:1/3;color:#b4232c;font-size:11px;font-weight:900}.settings-nav-btn b{font-size:13px}.settings-nav-btn small{font-size:11px;color:#777}.settings-nav-btn.active{border-color:#c9232c;background:#fff7f4;box-shadow:0 5px 16px rgba(90,20,20,.07)}
+.settings-content{min-width:0}.settings-panel{display:none;padding:18px;border:1px solid #eee5df;border-radius:16px;background:#fff;box-shadow:0 8px 24px rgba(35,20,10,.045)}.settings-panel.active{display:block;animation:settingsFadeIn .18s ease-out}
+.settings-panel-heading{padding-bottom:13px;margin-bottom:16px;border-bottom:1px solid #f0e9e4}.settings-panel-heading h3{margin:0 0 4px;font-size:20px}.settings-panel-heading p{margin:0;color:#777;font-size:13px}
+.settings-panel>.field{max-width:100%}.settings-panel hr{border:0;border-top:1px solid #f0e9e4;margin:18px 0}.settings-save{margin:12px 0 4px;min-width:190px}.settings-coming-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.settings-coming-grid article{padding:14px;border:1px solid #eee5df;border-radius:12px;background:#fffaf7}.settings-coming-grid b{font-size:13px}.settings-coming-grid p{margin:6px 0 0;color:#777;font-size:12px;line-height:1.5}.settings-footer-note{margin-top:12px}
+@keyframes settingsFadeIn{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:720px){.settings-layout{grid-template-columns:1fr}.settings-nav{position:static;display:flex;overflow-x:auto;padding:2px 1px 8px;gap:7px;scroll-snap-type:x mandatory}.settings-nav-btn{flex:0 0 172px;scroll-snap-align:start;min-height:64px}.settings-panel{padding:14px}.settings-coming-grid{grid-template-columns:1fr}.settings-intro{padding:15px}}
 </style>
 </head>
 <body>
@@ -393,7 +407,7 @@ header::after{
  <div id="customerAccountDashboard" style="display:none">
   <p id="customerAccountWelcome"></p>
   <div class="notice"><strong>Digital rewards card</strong><br><span id="customerPointsBalance">Loading points…</span></div>
-  <h3>Your recent orders</h3><div id="customerOrderHistory"><p class="muted">Loading orders…</p></div>
+  <h3>Your orders</h3><p class="muted">View each order’s items, amounts, delivery details and payment status. You can print or save an order as a PDF.</p><div id="customerOrderHistory"><p class="muted">Loading orders…</p></div>
   <button class="btn outline" onclick="customerSignOut()">Sign out</button>
  </div>
 </div></div>
@@ -409,8 +423,26 @@ header::after{
 <div id="reviewsTab" style="display:none"><div class="row"><h3>Customer reviews</h3><button class="btn outline" onclick="loadAdminReviews()">Refresh</button></div><p class="muted">Approve reviews to show them on the website, or hide them from public view.</p><div id="adminReviews"><p class="muted">Open Reviews to load customer feedback.</p></div></div>
 <div id="estimatesTab" style="display:none"><div class="row"><h3>Event estimate requests</h3><button class="btn outline" onclick="loadAdminEstimates()">Refresh</button></div><p class="muted">Review instant estimates, adjust the final quotation and confirm requests.</p><div id="adminEstimates"><p class="muted">Open Event Estimates to load requests.</p></div></div>
 <div id="promotionsTab" style="display:none"><div class="row" style="align-items:center"><div><h3>Promotions Manager</h3><p class="muted">Create a flyer campaign that appears when customers visit the website.</p></div><button class="btn outline" onclick="loadPromotions()">Refresh</button></div><div class="notice">Only active promotions within their start and end dates appear to customers. You can keep a promotion inactive until you are ready to launch it.</div><div id="promotionList" class="admin-list"><p class="muted">Open Promotions to load campaigns.</p></div><div id="promotionEditor" class="order-card"><h3 id="promotionFormHeading">Create a promotion</h3><input type="hidden" id="promotionId"><div class="field"><label for="promotionTitle">Promotion title</label><input id="promotionTitle" maxlength="120" placeholder="Weekend Special"></div><div class="field"><label for="promotionDescription">Short description (optional)</label><textarea id="promotionDescription" rows="2" maxlength="400" placeholder="Enjoy a special offer from Lynn’s Moreish."></textarea></div><div class="field"><label for="promotionFlyer">Upload flyer (PNG, JPG or WEBP; up to 5 MB)</label><input id="promotionFlyer" type="file" accept="image/png,image/jpeg,image/webp"><img id="promotionPreview" class="promo-admin-preview" alt="Promotion flyer preview" style="display:none"><label for="promotionImageUrl">Or use an existing public flyer URL</label><input id="promotionImageUrl" type="url" placeholder="https://..."></div><div class="row"><div class="field"><label for="promotionStart">Start date and time</label><input id="promotionStart" type="datetime-local"></div><div class="field"><label for="promotionEnd">End date and time</label><input id="promotionEnd" type="datetime-local"></div></div><div class="row"><div class="field"><label for="promotionButtonLabel">Button label</label><input id="promotionButtonLabel" maxlength="30" value="Order Now"></div><div class="field"><label for="promotionButtonUrl">Button destination</label><input id="promotionButtonUrl" value="#menu" placeholder="#menu or https://..."></div></div><label><input id="promotionActive" type="checkbox"> Activate this promotion</label><p class="muted">The flyer is shown once per visitor session. Customers can close it at any time.</p><div class="row"><button class="btn primary" id="savePromotionButton" onclick="savePromotion()">Save promotion</button><button class="btn outline" onclick="resetPromotionForm()">Clear form</button></div><p id="promotionMessage" class="muted" aria-live="polite"></p></div></div>
-<div id="settingsTab" style="display:none"><h3>Contact details</h3><div class="field"><label>WhatsApp number (include country code, no + or spaces)</label><input id="waNumber" placeholder="233XXXXXXXXX"></div><div class="field"><label>Other contact phone number</label><input id="contactPhone" placeholder="e.g. 0536936449"></div><div class="field"><label>Opening hours</label><input id="hours" placeholder="e.g. Mon–Sat, 9am–8pm"></div><div class="field"><label>Business location</label><input id="location" value="Afienya, Ghana"></div><hr><h3>Branding and website appearance</h3><p class="muted">Upload your logo and homepage background image directly, or paste an existing public image URL. Supported uploads: PNG, JPG and WEBP, up to 5 MB each. Preview your selection before saving.</p><div class="field"><label>Upload business logo</label><input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp"><img id="logoPreview" alt="Logo preview" style="display:none;max-width:180px;max-height:110px;object-fit:contain;border:1px solid #eee;border-radius:6px;padding:6px"><label>Or logo image URL</label><input id="logoUrl" type="url" placeholder="https://.../logo.png"></div><div class="field"><label>Our Story heading</label><input id="storyTitle" maxlength="100" placeholder="More than a meal."></div><div class="field"><label>Our Story text</label><textarea id="storyText" rows="4" maxlength="1200" placeholder="Tell customers about Lynn’s Moreish..."></textarea></div><div class="field"><label>Upload homepage background image</label><input id="heroImageFile" type="file" accept="image/png,image/jpeg,image/webp"><img id="heroImagePreview" alt="Homepage background preview" style="display:none;width:100%;max-width:420px;max-height:150px;object-fit:cover;border:1px solid #eee;border-radius:6px"><label>Or hero background image URL</label><input id="heroImageUrl" type="url" placeholder="https://.../background.jpg"></div><div class="row"><div class="field"><label>Brand / button colour</label><input id="brandColor" type="color" value="#c9232c"></div><div class="field"><label>Page background colour</label><input id="pageColor" type="color" value="#ffffff"></div></div>
-<hr><h3>Tax settings</h3>
+<div id="settingsTab" style="display:none">
+<div class="settings-intro"><span class="settings-eyebrow">LYNN’S MOREISH CONTROL CENTRE</span><h3>Website settings</h3><p class="muted">Manage your business information and website preferences. Your existing settings and Supabase save actions are preserved.</p></div>
+<div class="settings-layout">
+ <nav class="settings-nav" aria-label="Settings sections">
+  <button type="button" class="settings-nav-btn active" data-settings-target="profile" onclick="showSettingsSection('profile',this)"><span>01</span><b>Business profile</b><small>Contact and opening hours</small></button>
+  <button type="button" class="settings-nav-btn" data-settings-target="appearance" onclick="showSettingsSection('appearance',this)"><span>02</span><b>Branding & appearance</b><small>Logo, story and colours</small></button>
+  <button type="button" class="settings-nav-btn" data-settings-target="taxes" onclick="showSettingsSection('taxes',this)"><span>03</span><b>Taxes</b><small>Checkout tax rates</small></button>
+  <button type="button" class="settings-nav-btn" data-settings-target="rewards" onclick="showSettingsSection('rewards',this)"><span>04</span><b>Customer rewards</b><small>Points and redemption values</small></button>
+  <button type="button" class="settings-nav-btn" data-settings-target="future" onclick="showSettingsSection('future',this)"><span>05</span><b>More settings</b><small>Planned management tools</small></button>
+ </nav>
+ <div class="settings-content">
+  <section class="settings-panel active" id="settingsSection-profile" data-settings-panel="profile"><div class="settings-panel-heading"><span>BUSINESS DETAILS</span><h3>Business profile</h3><p>Keep your customer-facing contact information up to date.</p></div>
+  <h3>Contact details</h3><div class="field"><label>WhatsApp number (include country code, no + or spaces)</label><input id="waNumber" placeholder="233XXXXXXXXX"></div><div class="field"><label>Other contact phone number</label><input id="contactPhone" placeholder="e.g. 0536936449"></div><div class="field"><label>Opening hours</label><input id="hours" placeholder="e.g. Mon–Sat, 9am–8pm"></div><div class="field"><label>Business location</label><input id="location" value="Afienya, Ghana"></div><button type="button" class="btn primary settings-save" onclick="saveSettings()">Save business profile</button>
+  </section>
+  <section class="settings-panel" id="settingsSection-appearance" data-settings-panel="appearance"><div class="settings-panel-heading"><span>VISUAL IDENTITY</span><h3>Branding & appearance</h3><p>Control the visual elements customers see on the website.</p></div>
+  <h3>Branding and website appearance</h3><p class="muted">Upload your logo and homepage background image directly, or paste an existing public image URL. Supported uploads: PNG, JPG and WEBP, up to 5 MB each. Preview your selection before saving.</p><div class="field"><label>Upload business logo</label><input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp"><img id="logoPreview" alt="Logo preview" style="display:none;max-width:180px;max-height:110px;object-fit:contain;border:1px solid #eee;border-radius:6px;padding:6px"><label>Or logo image URL</label><input id="logoUrl" type="url" placeholder="https://.../logo.png"></div><div class="field"><label>Our Story heading</label><input id="storyTitle" maxlength="100" placeholder="More than a meal."></div><div class="field"><label>Our Story text</label><textarea id="storyText" rows="4" maxlength="1200" placeholder="Tell customers about Lynn’s Moreish..."></textarea></div><div class="field"><label>Upload homepage background image</label><input id="heroImageFile" type="file" accept="image/png,image/jpeg,image/webp"><img id="heroImagePreview" alt="Homepage background preview" style="display:none;width:100%;max-width:420px;max-height:150px;object-fit:cover;border:1px solid #eee;border-radius:6px"><label>Or hero background image URL</label><input id="heroImageUrl" type="url" placeholder="https://.../background.jpg"></div><div class="row"><div class="field"><label>Brand / button colour</label><input id="brandColor" type="color" value="#c9232c"></div><div class="field"><label>Page background colour</label><input id="pageColor" type="color" value="#ffffff"></div></div>
+<button type="button" class="btn primary settings-save" id="saveSettingsButton" onclick="saveSettings()">Save website appearance</button>
+  </section>
+  <section class="settings-panel" id="settingsSection-taxes" data-settings-panel="taxes"><div class="settings-panel-heading"><span>CHECKOUT CONFIGURATION</span><h3>Tax settings</h3><p>Review the tax rates applied to customer orders.</p></div>
+  <h3>Tax settings</h3>
 <p class="muted">Only enable these charges if Lynn’s Moreish is registered/required to charge them. All rates are calculated on the same taxable subtotal.</p>
 <label><input id="taxEnabled" type="checkbox"> Enable tax on customer orders</label>
 <div class="row">
@@ -419,17 +451,32 @@ header::after{
  <div class="field"><label for="vatRate">VAT (%)</label><input id="vatRate" type="number" min="0" max="100" step="0.001" value="15"></div>
 </div>
 <p id="taxSettingsMessage" class="muted"></p>
-<hr><h3>Customer rewards</h3>
+<button type="button" class="btn outline settings-save" onclick="saveBusinessRules()">Save tax settings</button>
+  </section>
+  <section class="settings-panel" id="settingsSection-rewards" data-settings-panel="rewards"><div class="settings-panel-heading"><span>LOYALTY PROGRAMME</span><h3>Customer rewards</h3><p>Manage how customers earn and use reward points.</p></div>
+  <h3>Customer rewards</h3>
 <label><input id="loyaltyEnabled" type="checkbox"> Enable points on completed orders</label>
 <div class="row">
  <div class="field"><label for="pointsPerGhc">Points earned per GH₵1</label><input id="pointsPerGhc" type="number" min="0" max="100" step="0.01" value="1"></div>
  <div class="field"><label for="redeemPoints">Points in one reward unit</label><input id="redeemPoints" type="number" min="1" max="100000" step="1" value="100"></div>
  <div class="field"><label for="redeemValue">Reward value (GH₵)</label><input id="redeemValue" type="number" min="0" max="100000" step="0.01" value="5"></div>
 </div>
-<button class="btn outline" id="saveBusinessRulesButton" onclick="saveBusinessRules()">Save tax and rewards settings</button>
+<button class="btn primary settings-save" id="saveBusinessRulesButton" onclick="saveBusinessRules()">Save customer rewards settings</button>
 <p class="muted">Points are credited once when a linked customer order reaches Delivered. Point redemption at checkout is not enabled in this update.</p>
-
-<button class="btn primary" id="saveSettingsButton" onclick="saveSettings()">Save website settings</button><p class="muted">Changes are saved in Supabase and applied to the public website.</p></div>
+  </section>
+  <section class="settings-panel" id="settingsSection-future" data-settings-panel="future"><div class="settings-panel-heading"><span>COMING NEXT</span><h3>More management settings</h3><p>These controls are planned for a later, separately tested update.</p></div>
+   <div class="settings-coming-grid">
+    <article><b>Branch configuration</b><p>Branch details, activation and branch-specific operating preferences.</p></article>
+    <article><b>Ordering & delivery</b><p>Pickup, delivery and dine-in options, including applicable charges.</p></article>
+    <article><b>Notifications</b><p>Customer and staff order alerts and business email preferences.</p></article>
+    <article><b>Security & access</b><p>Central Owner and branch manager access settings.</p></article>
+   </div>
+   <div class="notice">No branch status, user permissions, payment credentials or database records are changed by this layout update.</div>
+  </section>
+ </div>
+</div>
+<p class="muted settings-footer-note">Changes are saved in Supabase and applied to the public website. Use the save button within the section you are editing.</p>
+</div>
 </div></div>
 <div class="modal" id="promotionModal" role="dialog" aria-modal="true" aria-labelledby="promotionPopupTitle"><div class="panel promo-panel"><button class="promo-close" onclick="closePromotionPopup()" aria-label="Close promotion">×</button><img id="promotionPopupImage" class="promo-art" alt="Lynn’s Moreish promotion flyer"><div class="promo-copy"><h2 id="promotionPopupTitle"></h2><p id="promotionPopupDescription"></p><div class="promo-actions"><a id="promotionPopupLink" class="btn primary" href="#menu">Order Now</a><button class="btn outline" onclick="closePromotionPopup()">Maybe later</button></div></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -626,6 +673,7 @@ function closeCustomerAccount(){
 }
 document.getElementById("customerAccountModal")?.addEventListener("click",e=>{if(e.target===e.currentTarget)closeCustomerAccount();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("customerAccountModal")?.classList.contains("show"))closeCustomerAccount();});
+let customerAccountOrders=[];
 async function refreshCustomerAccount(){
  const {data:{session},error}=await db.auth.getSession();
  if(error)throw error;
@@ -637,8 +685,6 @@ async function refreshCustomerAccount(){
   if(adminNotice)adminNotice.remove();
   return;
  }
- // Supabase keeps one browser session for this site. Detect administrator
- // identities so they are not mistakenly presented with the customer dashboard.
  const {data:adminRecord,error:adminCheckError}=await db.from("admin_users").select("user_id").eq("user_id",session.user.id).maybeSingle();
  if(adminCheckError)throw adminCheckError;
  if(adminRecord){
@@ -657,16 +703,42 @@ async function refreshCustomerAccount(){
  auth.style.display="none";dashboard.style.display="block";
  document.getElementById("customerAccountWelcome").textContent="Signed in as "+(session.user.email||"customer");
  document.getElementById("customerPointsBalance").textContent="Loading points…";
- document.getElementById("customerOrderHistory").innerHTML='<p class="muted">Loading orders…</p>';
+ const history=document.getElementById("customerOrderHistory");
+ history.innerHTML='<p class="muted">Loading your order details…</p>';
  const [{data:points,error:pointsError},{data:orders,error:ordersError}]=await Promise.all([
   db.rpc("get_my_loyalty_points"),
-  db.from("orders").select("order_number,status,total,created_at").eq("customer_id",session.user.id).order("created_at",{ascending:false}).limit(10)
+  db.from("orders").select("id,order_number,customer_name,customer_phone,delivery_address,notes,status,payment_status,total,created_at").eq("customer_id",session.user.id).order("created_at",{ascending:false}).limit(50)
  ]);
  document.getElementById("customerPointsBalance").textContent=pointsError?"Points are temporarily unavailable.":(Number(points||0)+" points");
- const history=document.getElementById("customerOrderHistory");
- if(ordersError){history.innerHTML='<p class="muted">Order history is temporarily unavailable.</p>';console.error("Customer order history:",ordersError);return;}
- if(!orders||!orders.length){history.innerHTML='<p class="muted">No account-linked orders yet. Sign in before placing your next order.</p>';return;}
- history.innerHTML=orders.map(o=>'<div class="notice" style="margin:10px 0"><strong>'+esc(o.order_number||"Order")+'</strong><br><span class="muted">Status: '+esc(o.status||"Pending")+' · '+money(o.total||0)+'</span><br><small>'+esc(o.created_at?new Date(o.created_at).toLocaleDateString():"")+'</small></div>').join("");
+ if(ordersError){customerAccountOrders=[];history.innerHTML='<p class="muted">Order history is temporarily unavailable.</p>';console.error("Customer order history:",ordersError);return;}
+ const ids=(orders||[]).map(o=>o.id).filter(Boolean);
+ let items=[];
+ if(ids.length){
+  const {data:itemData,error:itemError}=await db.from("order_items").select("order_id,item_name,quantity,unit_price").in("order_id",ids);
+  if(itemError){console.error("Customer order items:",itemError);customerAccountOrders=(orders||[]).map(o=>({...o,items:[]}));}
+  else items=itemData||[];
+ }
+ const byOrder={};
+ items.forEach(item=>{(byOrder[item.order_id]||(byOrder[item.order_id]=[])).push(item);});
+ customerAccountOrders=(orders||[]).map(o=>({...o,items:byOrder[o.id]||[]}));
+ if(!customerAccountOrders.length){history.innerHTML='<p class="muted">No account-linked orders yet. Sign in before placing your next order.</p>';return;}
+ const paymentLabels={paid:"Paid",pending:"Awaiting payment",unpaid:"Unpaid",failed:"Failed",abandoned:"Not completed",reversed:"Reversed",refunded:"Refunded"};
+ history.innerHTML=customerAccountOrders.map((o,index)=>{
+  const status=String(o.status||"Pending").replace(/_/g," ");
+  const ps=String(o.payment_status||"unknown").toLowerCase();
+  const payment=paymentLabels[ps]||ps.replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase());
+  const itemRows=o.items.length?'<ul style="margin:8px 0 12px;padding-left:22px">'+o.items.map(i=>'<li>'+esc(i.item_name||"Meal")+' × '+Number(i.quantity||1)+' — '+money(Number(i.unit_price||0)*Number(i.quantity||1))+'</li>').join("")+'</ul>':'<p class="muted">Item details are not available for this order.</p>';
+  const date=o.created_at?new Date(o.created_at).toLocaleString():"Not available";
+  return '<article class="notice customer-order-card" style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><strong>'+esc(o.order_number||"Order")+'</strong><br><small>'+esc(date)+'</small></div><span class="status-pill">'+esc(status)+'</span></div><div style="margin-top:12px"><strong>Items ordered</strong>'+itemRows+'</div><p><strong>Order total:</strong> '+money(o.total||0)+'<br><strong>Payment:</strong> '+esc(payment)+'<br><strong>Delivery / collection details:</strong> '+esc(o.delivery_address||"Not specified")+'</p>'+(o.notes?'<p><strong>Order notes:</strong> '+esc(o.notes)+'</p>':'')+'<button class="btn primary" type="button" onclick="downloadCustomerOrderPDF('+index+')">Print / Save as PDF</button></article>';
+ }).join("");
+}
+function downloadCustomerOrderPDF(index){
+ const data=customerAccountOrders[Number(index)];
+ if(!data)return alert("Order details could not be found. Please refresh your account.");
+ const items=Array.isArray(data.items)?data.items:[];
+ const lines=items.map(x=>({item_name:x.item_name||"Meal",quantity:Number(x.quantity||1),unit_price:Number(x.unit_price||0),line_total:Number(x.unit_price||0)*Number(x.quantity||1)}));
+ const details=[["Order number",data.order_number],["Customer",data.customer_name],["Order date",data.created_at?new Date(data.created_at).toLocaleString():"—"],["Order status",data.status],["Payment status",data.payment_status||"Not provided"],["Phone",data.customer_phone],["Delivery address",data.delivery_address]];
+ openPrintDocument(estimateDocumentHtml("Customer Order Details",details,lines,Number(data.total||0),"This document shows the order information currently recorded by Lynn’s Moreish. Use your browser’s Print option and choose “Save as PDF” to keep a copy."));
 }
 async function sendCustomerPasswordRecovery(){
  const email=document.getElementById("customerAccountEmail").value.trim();
@@ -843,6 +915,11 @@ db.auth.onAuthStateChange((event,session)=>{
 // Also handle invitation/recovery sessions if the auth event fired before this page check.
 (async()=>{try{const {data:{session}}=await db.auth.getSession();if(session && inviteOrRecoveryInUrl())showPasswordSetup(/type=invite/i.test(window.location.hash)||new URLSearchParams(window.location.search).has("code"));}catch(e){console.warn("Could not inspect invitation/recovery session",e);}})();
 function closeModal(id){document.getElementById(id).classList.remove("show")}
+function showSettingsSection(section,btn){
+ const panels=document.querySelectorAll('[data-settings-panel]');
+ panels.forEach(panel=>panel.classList.toggle('active',panel.dataset.settingsPanel===section));
+ document.querySelectorAll('.settings-nav-btn').forEach(button=>button.classList.toggle('active',button===btn));
+}
 function showTab(tab,btn){["items","orders","inventory","reviews","estimates","promotions","settings"].forEach(t=>{const el=document.getElementById(t+"Tab");if(el)el.style.display=tab===t?"block":"none"});document.querySelectorAll(".admin-tabs button").forEach(b=>b.classList.remove("active"));btn.classList.add("active");if(tab==="orders")loadAdminOrders();if(tab==="inventory")loadInventory();if(tab==="reviews")loadAdminReviews();if(tab==="estimates")loadAdminEstimates();if(tab==="promotions")loadPromotions()}
 function renderAdmin(){let el=document.getElementById("adminItems");if(!el)return;el.innerHTML=menu.map(x=>`<div class="admin-row"><div><strong>${esc(x.name)}</strong><br><small>${money(x.price)} · ${x.available===false?"Unavailable":"Available"}</small></div><div><button class="btn outline" onclick="editItem(${x.id})">Edit</button> <button class="btn outline" onclick="toggleAvailability(${x.id})">${x.available===false?"Make available":"Hide"}</button> <button class="btn outline" onclick="deleteItem(${x.id})">Delete</button></div></div>`).join("")}
 function newItem(){editForm({id:null,name:"",desc:"",price:0,img:"",available:true},true)}
