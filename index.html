@@ -379,6 +379,67 @@ header::after{
 @media(prefers-reduced-motion:reduce){#customerAccountModal *{animation:none!important;transition:none!important}}
 </style>
 
+
+<style id="lm-customer-experience-v2">
+#customerAccountModal .panel{background:linear-gradient(150deg,#fff 0%,#fff9f3 100%);border:1px solid #f1dfd5;box-shadow:0 24px 70px rgba(25,10,8,.22)}
+#customerAccountModal .panel-head{background:linear-gradient(110deg,#171313,#721821 58%,#c9232c);color:#fff;position:relative;overflow:hidden}
+#customerAccountModal .panel-head h2{color:#fff}
+#customerAccountModal #customerAccountDashboard{padding:5px 0;color:#302321}
+#customerAccountModal #customerAccountWelcome{display:block;margin:10px 0 16px;padding:17px 19px;border-radius:17px;background:linear-gradient(110deg,#a91f2b,#df5429 65%,#f0a12d);color:white;font-weight:800;box-shadow:0 10px 24px #a91f2b24;animation:lmCardIn .5s ease both}
+#customerAccountModal .lm-rewards-card{position:relative;overflow:hidden;margin:0 0 17px;padding:19px;border-radius:21px;color:white;background:linear-gradient(125deg,#171313,#4b171b 48%,#bd202c);box-shadow:0 13px 30px #48141425;animation:lmCardIn .6s ease both}
+#customerAccountModal .lm-rewards-card:after{content:"";position:absolute;width:175px;height:175px;border:1px solid #ffffff25;border-radius:50%;right:-48px;top:-74px;box-shadow:0 0 0 18px #ffffff08,0 0 0 38px #ffffff06;pointer-events:none}
+#customerAccountModal .lm-rewards-top{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+#customerAccountModal .lm-rewards-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#ffd36e,#f18423);color:#281614;font-size:25px}
+#customerAccountModal .lm-eyebrow{display:block;color:#fbd68e;font-size:10px;font-weight:900;letter-spacing:1.5px}
+#customerAccountModal .lm-rewards-top h3{margin:3px 0 0;color:#fff;font-size:19px}
+#customerAccountModal .lm-rewards-spark{margin-left:auto;color:#ffdc91;font-size:29px;animation:lmSparkle 2.5s ease-in-out infinite}
+#customerAccountModal .lm-rewards-balance{display:flex;align-items:baseline;gap:10px;margin:17px 0 14px;position:relative;z-index:1}
+#customerAccountModal #customerPointsBalance{display:inline-block;padding:8px 15px;border-radius:999px;background:#fff;color:#9e2029;font-size:21px;font-weight:900}
+#customerAccountModal .lm-rewards-balance small{color:#ffe7c0;font-weight:700}
+#customerAccountModal .lm-rewards-progress{position:relative;z-index:1;padding:13px;border:1px solid #ffffff30;border-radius:14px;background:#ffffff12}
+#customerAccountModal .lm-rewards-progress-label{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px}
+#customerAccountModal .lm-rewards-progress-label span{color:#ffe3b5}
+#customerAccountModal .lm-progress-track{height:9px;margin:10px 0 7px;border-radius:99px;background:#ffffff30;overflow:hidden}
+#customerAccountModal #customerRewardProgressBar{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ffd36e,#ff8a26);transition:width .9s cubic-bezier(.2,.8,.2,1)}
+#customerAccountModal #customerRewardHint{margin:0;color:#ffe9ca;font-size:11px;line-height:1.5}
+#customerAccountModal .lm-membership-preview{display:flex;align-items:flex-start;gap:13px;margin:17px 0 22px;padding:17px;border-radius:18px;border:1px solid #f2d5a8;background:linear-gradient(120deg,#fff2d9,#fff8ef 60%,#fff0ec);box-shadow:0 8px 20px #7b43100d;animation:lmCardIn .65s ease both}
+#customerAccountModal .lm-membership-icon{display:grid;place-items:center;flex:0 0 45px;height:45px;border-radius:14px;background:linear-gradient(140deg,#201716,#70401f);color:#ffd477;font-size:25px}
+#customerAccountModal .lm-membership-copy{min-width:0}
+#customerAccountModal .lm-membership-copy h3{margin:3px 0 5px;color:#67212a;font-size:17px}
+#customerAccountModal .lm-membership-copy p{margin:0;color:#6e5a4d;font-size:12px;line-height:1.5}
+#customerAccountModal .lm-membership-tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+#customerAccountModal .lm-membership-tags span{padding:5px 9px;border-radius:999px;background:#fff;color:#8e4228;border:1px solid #f0d4b8;font-size:10px;font-weight:800}
+#customerAccountModal .lm-orders-heading{display:flex;align-items:center;gap:11px;margin:5px 0 13px}
+#customerAccountModal .lm-orders-heading-icon{display:grid;place-items:center;width:39px;height:39px;border-radius:13px;background:#ffebe3;color:#a91f2b;font-size:23px}
+#customerAccountModal .lm-orders-heading h3{margin:0;color:#29201e;font-size:20px}
+#customerAccountModal .lm-orders-heading p{margin:3px 0 0;color:#7a6e68;font-size:12px}
+#customerAccountModal #customerOrderHistory{display:grid;gap:12px}
+#customerAccountModal .customer-order-card{overflow:hidden;padding:15px;border:1px solid #f0ded0;border-radius:18px;background:linear-gradient(135deg,#fffdf8,#fff4ef);box-shadow:0 7px 19px #51250f0d;transition:transform .22s ease,box-shadow .22s ease;animation:lmCardIn .45s ease both}
+#customerAccountModal .customer-order-card:hover{transform:translateY(-2px);box-shadow:0 12px 25px #51250f18}
+#customerAccountModal .lm-order-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#customerAccountModal .lm-order-symbol{display:grid;place-items:center;flex:0 0 39px;height:39px;border-radius:13px;background:#ffe9dc;font-size:20px}
+#customerAccountModal .lm-order-title{display:grid;gap:3px;flex:1;min-width:130px}
+#customerAccountModal .lm-order-title strong{color:#98242d;font-size:15px}
+#customerAccountModal .lm-order-title small{color:#81746d;font-size:11px}
+#customerAccountModal .customer-order-card .status-pill{padding:6px 10px;border-radius:999px;background:#fff0d5;color:#8a5711;font-size:11px;font-weight:800;text-transform:capitalize}
+#customerAccountModal .lm-order-details{margin-top:12px;border-top:1px solid #f0e2d7}
+#customerAccountModal .lm-order-details summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 2px 2px;cursor:pointer;list-style:none;color:#a1262e;font-size:13px;font-weight:800}
+#customerAccountModal .lm-order-details summary::-webkit-details-marker{display:none}
+#customerAccountModal .lm-details-chevron{font-size:20px;transition:transform .2s ease}
+#customerAccountModal .lm-order-details[open] .lm-details-chevron{transform:rotate(180deg)}
+#customerAccountModal .lm-order-body{padding:10px 2px 2px;color:#514541;font-size:13px;line-height:1.65;animation:lmCardIn .25s ease both}
+#customerAccountModal .lm-order-body ul{padding-left:21px;line-height:1.8}
+#customerAccountModal .lm-order-body p{margin:9px 0;color:#514541}
+#customerAccountModal .lm-order-body p strong{color:#92252d}
+#customerAccountModal .lm-pdf-button{display:inline-flex;align-items:center;gap:8px;margin-top:5px;border-radius:12px;padding:11px 15px;font-weight:800;box-shadow:0 6px 14px #b91f2b24;transition:transform .2s ease,box-shadow .2s ease}
+#customerAccountModal .lm-pdf-button:hover{transform:translateY(-2px);box-shadow:0 10px 19px #b91f2b30}
+#customerAccountModal #customerAccountDashboard>button[onclick="customerSignOut()"]{margin-top:14px;border-radius:12px}
+@keyframes lmCardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes lmSparkle{0%,100%{transform:rotate(-8deg) scale(.94);opacity:.8}50%{transform:rotate(10deg) scale(1.12);opacity:1}}
+@media(max-width:600px){#customerAccountModal .lm-rewards-card{padding:15px}#customerAccountModal .customer-order-card{padding:12px}#customerAccountModal .lm-order-title{min-width:110px}}
+@media(prefers-reduced-motion:reduce){#customerAccountModal *{animation:none!important;transition:none!important}}
+</style>
+
 </head>
 <body>
 <div class="topbar">FRESHLY PREPARED • MADE WITH LOVE • AFIENYA</div>
@@ -445,7 +506,8 @@ header::after{
    <div class="lm-rewards-balance"><span id="customerPointsBalance">Loading points…</span><small>Available points</small></div>
    <div class="lm-rewards-progress"><div class="lm-rewards-progress-label"><strong id="customerRewardProgressTitle">Your next reward</strong><span id="customerRewardProgressText">Loading reward details…</span></div><div class="lm-progress-track"><span id="customerRewardProgressBar"></span></div><p id="customerRewardHint">Earn points on qualifying completed orders.</p></div>
   </section>
-  <h3>Your orders</h3><p class="muted">View each order’s items, amounts, delivery details and payment status. You can print or save an order as a PDF.</p><div id="customerOrderHistory"><p class="muted">Loading orders…</p></div>
+  <section class="lm-membership-preview" aria-label="Moreish membership"><div class="lm-membership-icon" aria-hidden="true">♛</div><div class="lm-membership-copy"><span class="lm-eyebrow">COMING SOON</span><h3>Moreish VIP Membership</h3><p>Exclusive member discounts, special offers and flexible monthly renewal options.</p><div class="lm-membership-tags"><span>Automatic renewal</span><span>Manual renewal</span></div></div></section>
+  <div class="lm-orders-heading"><span class="lm-orders-heading-icon" aria-hidden="true">▤</span><div><h3>Your orders</h3><p>Tap an order to view its full details and print a PDF receipt.</p></div></div><div id="customerOrderHistory"><p class="muted">Loading orders…</p></div>
   <button class="btn outline" onclick="customerSignOut()">Sign out</button>
  </div>
 </div></div>
@@ -793,7 +855,7 @@ async function refreshCustomerAccount(){
   const payment=paymentLabels[ps]||ps.replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase());
   const itemRows=o.items.length?'<ul style="margin:8px 0 12px;padding-left:22px">'+o.items.map(i=>'<li>'+esc(i.item_name||"Meal")+' × '+Number(i.quantity||1)+' — '+money(Number(i.unit_price||0)*Number(i.quantity||1))+'</li>').join("")+'</ul>':'<p class="muted">Item details are not available for this order.</p>';
   const date=o.created_at?new Date(o.created_at).toLocaleString():"Not available";
-  return '<article class="notice customer-order-card" style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><strong>'+esc(o.order_number||"Order")+'</strong><br><small>'+esc(date)+'</small></div><span class="status-pill">'+esc(status)+'</span></div><div style="margin-top:12px"><strong>Items ordered</strong>'+itemRows+'</div><p><strong>Order total:</strong> '+money(o.total||0)+'<br><strong>Payment:</strong> '+esc(payment)+'<br><strong>Delivery / collection details:</strong> '+esc(o.delivery_address||"Not specified")+'</p>'+(o.notes?'<p><strong>Order notes:</strong> '+esc(o.notes)+'</p>':'')+'<button class="btn primary" type="button" onclick="downloadCustomerOrderPDF('+index+')">Print / Save as PDF</button></article>';
+  return '<article class="customer-order-card"><div class="lm-order-top"><div class="lm-order-symbol" aria-hidden="true">🍽</div><div class="lm-order-title"><strong>'+esc(o.order_number||"Order")+'</strong><small>'+esc(date)+'</small></div><span class="status-pill">'+esc(status)+'</span></div><details class="lm-order-details"><summary><span>View order details</span><span class="lm-details-chevron" aria-hidden="true">⌄</span></summary><div class="lm-order-body"><strong>Items ordered</strong>'+itemRows+'<p><strong>Order total:</strong> '+money(o.total||0)+'<br><strong>Payment:</strong> '+esc(payment)+'<br><strong>Delivery / collection details:</strong> '+esc(o.delivery_address||"Not specified")+'</p>'+(o.notes?'<p><strong>Order notes:</strong> '+esc(o.notes)+'</p>':'')+'<button class="btn primary lm-pdf-button" type="button" onclick="downloadCustomerOrderPDF('+index+')"><span aria-hidden="true">▣</span> Print / Save as PDF</button></div></details></article>';
  }).join("");
 }
 function downloadCustomerOrderPDF(index){
