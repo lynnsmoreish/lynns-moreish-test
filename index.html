@@ -345,6 +345,40 @@ header::after{
 @keyframes settingsFadeIn{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:720px){.settings-layout{grid-template-columns:1fr}.settings-nav{position:static;display:flex;overflow-x:auto;padding:2px 1px 8px;gap:7px;scroll-snap-type:x mandatory}.settings-nav-btn{flex:0 0 172px;scroll-snap-align:start;min-height:64px}.settings-panel{padding:14px}.settings-coming-grid{grid-template-columns:1fr}.settings-intro{padding:15px}}
 </style>
+
+<style id="lm-customer-dashboard-polish">
+#customerAccountModal .panel{overflow:hidden}
+#customerAccountModal #customerAccountDashboard{color:#282020}
+#customerAccountModal #customerAccountWelcome{padding:14px 18px;border-radius:16px;background:linear-gradient(110deg,#b91f2b,#ed7621,#f3a12b);color:#fff;font-weight:800;box-shadow:0 10px 24px rgba(185,31,43,.18);animation:lmRise .55s ease both}
+#customerAccountModal .lm-rewards-card{position:relative;overflow:hidden;margin:16px 0 22px;padding:20px;border-radius:22px;color:#fff;background:linear-gradient(125deg,#171313 0%,#4a171b 48%,#bd202c 100%);box-shadow:0 14px 32px rgba(72,20,20,.22);animation:lmRise .65s ease both}
+#customerAccountModal .lm-rewards-card:after{content:"";position:absolute;width:190px;height:190px;border:1px solid rgba(255,255,255,.16);border-radius:50%;right:-54px;top:-76px;box-shadow:0 0 0 20px rgba(255,255,255,.035),0 0 0 42px rgba(255,255,255,.025);pointer-events:none}
+#customerAccountModal .lm-rewards-top{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+#customerAccountModal .lm-rewards-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#ffc45e,#f18423);color:#241414;font-size:25px;box-shadow:0 5px 16px rgba(0,0,0,.2)}
+#customerAccountModal .lm-eyebrow{font-size:10px;letter-spacing:1.6px;color:#ffd88d;font-weight:900}
+#customerAccountModal .lm-rewards-top h3{margin:3px 0 0!important;color:#fff!important;font-size:19px!important}
+#customerAccountModal .lm-rewards-spark{margin-left:auto;color:#ffd88d;font-size:30px;animation:lmSpark 2.8s ease-in-out infinite}
+#customerAccountModal .lm-rewards-balance{display:flex;align-items:baseline;gap:10px;margin:20px 0 15px;position:relative;z-index:1}
+#customerAccountModal #customerPointsBalance{display:inline-block;padding:8px 15px;border-radius:999px;background:#fff;color:#9e2029;font-size:20px;font-weight:900;box-shadow:0 5px 14px rgba(0,0,0,.16)}
+#customerAccountModal .lm-rewards-balance small{color:#ffe7c0;font-weight:700}
+#customerAccountModal .lm-rewards-progress{position:relative;z-index:1;padding:13px;border:1px solid rgba(255,255,255,.2);border-radius:15px;background:rgba(255,255,255,.09);backdrop-filter:blur(4px)}
+#customerAccountModal .lm-rewards-progress-label{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px}
+#customerAccountModal .lm-rewards-progress-label span{color:#ffe3b5}
+#customerAccountModal .lm-progress-track{height:9px;margin:10px 0 7px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden}
+#customerAccountModal #customerRewardProgressBar{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffd36e,#ff8a26);transition:width .8s ease}
+#customerAccountModal #customerRewardHint{margin:0;color:#ffe9ca;font-size:11px;line-height:1.5}
+#customerAccountModal #customerAccountDashboard>h3{display:flex;align-items:center;gap:9px}
+#customerAccountModal #customerAccountDashboard>h3:before{content:"▤";display:grid;place-items:center;width:31px;height:31px;border-radius:10px;background:#fff0df;color:#b51f2b;font-size:18px}
+#customerAccountModal #customerOrderHistory .customer-order-card{position:relative;overflow:hidden;border:1px solid #f1dfd0!important;border-radius:19px!important;background:linear-gradient(135deg,#fffaf1,#fff2ef)!important;box-shadow:0 8px 22px rgba(107,48,20,.07);transition:transform .22s ease,box-shadow .22s ease}
+#customerAccountModal #customerOrderHistory .customer-order-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(#c51f2b,#f59b27)}
+#customerAccountModal #customerOrderHistory .customer-order-card:hover{transform:translateY(-3px);box-shadow:0 13px 28px rgba(107,48,20,.12)}
+#customerAccountModal #customerOrderHistory .customer-order-card strong{color:#9e2929}
+#customerAccountModal #customerOrderHistory .customer-order-card .btn{border-radius:12px;box-shadow:0 5px 14px rgba(185,31,43,.15)}
+#customerAccountModal #customerAccountDashboard>button[onclick="customerSignOut()"]{margin-top:12px;border-radius:12px}
+@keyframes lmRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes lmSpark{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(18deg) scale(1.13)}}
+@media(prefers-reduced-motion:reduce){#customerAccountModal *{animation:none!important;transition:none!important}}
+</style>
+
 </head>
 <body>
 <div class="topbar">FRESHLY PREPARED • MADE WITH LOVE • AFIENYA</div>
@@ -406,7 +440,11 @@ header::after{
  </div>
  <div id="customerAccountDashboard" style="display:none">
   <p id="customerAccountWelcome"></p>
-  <div class="notice"><strong>Digital rewards card</strong><br><span id="customerPointsBalance">Loading points…</span></div>
+  <section class="lm-rewards-card" aria-label="Your Lynn’s Moreish rewards">
+   <div class="lm-rewards-top"><span class="lm-rewards-icon" aria-hidden="true">✦</span><div><span class="lm-eyebrow">LYNN’S MOREISH REWARDS</span><h3>Your rewards wallet</h3></div><span class="lm-rewards-spark" aria-hidden="true">✧</span></div>
+   <div class="lm-rewards-balance"><span id="customerPointsBalance">Loading points…</span><small>Available points</small></div>
+   <div class="lm-rewards-progress"><div class="lm-rewards-progress-label"><strong id="customerRewardProgressTitle">Your next reward</strong><span id="customerRewardProgressText">Loading reward details…</span></div><div class="lm-progress-track"><span id="customerRewardProgressBar"></span></div><p id="customerRewardHint">Earn points on qualifying completed orders.</p></div>
+  </section>
   <h3>Your orders</h3><p class="muted">View each order’s items, amounts, delivery details and payment status. You can print or save an order as a PDF.</p><div id="customerOrderHistory"><p class="muted">Loading orders…</p></div>
   <button class="btn outline" onclick="customerSignOut()">Sign out</button>
  </div>
@@ -705,11 +743,37 @@ async function refreshCustomerAccount(){
  document.getElementById("customerPointsBalance").textContent="Loading points…";
  const history=document.getElementById("customerOrderHistory");
  history.innerHTML='<p class="muted">Loading your order details…</p>';
- const [{data:points,error:pointsError},{data:orders,error:ordersError}]=await Promise.all([
+ const [{data:points,error:pointsError},{data:orders,error:ordersError},{data:rewardRules,error:rewardRulesError}]=await Promise.all([
   db.rpc("get_my_loyalty_points"),
-  db.from("orders").select("id,order_number,customer_name,customer_phone,delivery_address,notes,status,payment_status,total,created_at").eq("customer_id",session.user.id).order("created_at",{ascending:false}).limit(50)
+  db.from("orders").select("id,order_number,customer_name,customer_phone,delivery_address,notes,status,payment_status,total,created_at").eq("customer_id",session.user.id).order("created_at",{ascending:false}).limit(50),
+  db.from("loyalty_settings").select("enabled,redeem_points,redeem_value").eq("id",true).maybeSingle()
  ]);
- document.getElementById("customerPointsBalance").textContent=pointsError?"Points are temporarily unavailable.":(Number(points||0)+" points");
+ const pointsBalance=Number(points||0);
+ document.getElementById("customerPointsBalance").textContent=pointsError?"Unavailable":(pointsBalance+"");
+ const progressBar=document.getElementById("customerRewardProgressBar");
+ const progressTitle=document.getElementById("customerRewardProgressTitle");
+ const progressText=document.getElementById("customerRewardProgressText");
+ const rewardHint=document.getElementById("customerRewardHint");
+ if(pointsError||rewardRulesError||!rewardRules){
+  progressTitle.textContent="Rewards progress";
+  progressText.textContent="Temporarily unavailable";
+  rewardHint.textContent="Your points have not been changed. Please try again later.";
+  progressBar.style.width="0%";
+ }else if(!rewardRules.enabled){
+  progressTitle.textContent="Rewards are paused";
+  progressText.textContent="Not currently earning";
+  rewardHint.textContent="The Lynn’s Moreish rewards programme is currently disabled.";
+  progressBar.style.width="0%";
+ }else{
+  const target=Math.max(1,Number(rewardRules.redeem_points||1));
+  const value=Number(rewardRules.redeem_value||0);
+  const remaining=Math.max(0,target-(pointsBalance%target));
+  const percent=Math.min(100,(pointsBalance%target)/target*100);
+  progressTitle.textContent="Next reward: GH₵"+value.toFixed(2);
+  progressText.textContent=pointsBalance>=target?((pointsBalance%target)+" / "+target+" points toward next reward"):(pointsBalance+" / "+target+" points");
+  rewardHint.textContent=pointsBalance>=target?"You have enough points for at least one reward. Eligible rewards can be applied at checkout.":remaining+" more points to reach your next reward.";
+  progressBar.style.width=percent+"%";
+ }
  if(ordersError){customerAccountOrders=[];history.innerHTML='<p class="muted">Order history is temporarily unavailable.</p>';console.error("Customer order history:",ordersError);return;}
  const ids=(orders||[]).map(o=>o.id).filter(Boolean);
  let items=[];
