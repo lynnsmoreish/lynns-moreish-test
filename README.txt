@@ -1,6 +1,3 @@
-Lynn's Moreish customer website - account button fix
-
-This package contains the updated customer website index.html.
-Deploy to the existing lynns-moreish-test Cloudflare Pages project only.
-Do not deploy to lynns-moreish-management.
-Keep a backup of the current production deployment.
+Lynn's Moreish customer website targeted button-routing fix.
+Replace the root index.html in the GitHub repository connected to Cloudflare Pages project lynns-moreish-test.
+This update makes My Order close the account modal before opening the cart, and My Account close the cart before opening the account modal. It also removes the public footer Manage Website button.
