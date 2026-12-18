@@ -1032,64 +1032,7 @@ function updateEstimateTotal(){const total=getEstimateLines().reduce((sum,x)=>su
 function estimateDocumentHtml(title,details,lines,total,disclaimer){
  const detailRows=details.map(([k,v])=>"<div><strong>"+esc(k)+":</strong> "+esc(v||"—")+"</div>").join("");
  const itemRows=lines.map(x=>"<tr><td>"+esc(x.item_name)+"</td><td>"+Number(x.quantity)+"</td><td>"+money(x.unit_price)+"</td><td>"+money(x.line_total)+"</td></tr>").join("");
- return "<!doctype html><html><head><meta charset=\"utf-8\"><title>"+esc(title)+"</title><style>body{font-family:Arial,sans-serif;color:#222;padding:32px;max-width:800px;margin:auto}h1{color:#b4232c;margin-bottom:4px}.muted{color:#666;font-size:13px}.meta{line-height:1.8;margin:22px 0}table{width:100%;border-collapse:collapse;margin:20px 0}th,td{border-bottom:1px solid #ddd;padding:10px;text-align:left}th{background:#f5f2f0}.total{text-align:right;font-size:20px;font-weight:bold;margin-top:18px}.note{margin-top:28px;padding:14px;background:#fff5e8;border-left:4px solid #d88a24;font-size:13px}footer{margin-top:35px;border-top:1px solid #ddd;padding-top:12px;color:#666;font-size:12px}@media print{body{padding:0}}</style></head><body><h1>Lynn’s Moreish</h1><div class=\"muted\">Good food. Great taste. Pure Moreishness. · Afienya, Ghana</div><h2>"+esc(title)+"</h2><div class=\"meta\">"+detailRows+"</div><table><thead><tr><th>Item</th><th>Quantity</th><th>Unit price</th><th>Amount</th></tr></thead><tbody>"+itemRows+"</tbody></table><div class=\"total\">Total: "+money(total)+"</div><div class=\"note\">"+esc(disclaimer)+"</div><footer>Thank you for considering Lynn’s Moreish. Please contact our team to confirm details.</footer><script>window.onload=()=>setTimeout(()=>window.print(),300)<\\/script><script>
-
-/* Independent account-button safety handler.
-   It runs after the main site scripts and keeps the dialog above the sticky header. */
-(function(){
-  function openAccountSafely(){
-    var modal=document.getElementById("customerAccountModal");
-    if(!modal){console.error("My Account dialog is missing from this page.");return;}
-    if(modal.parentElement!==document.body) document.body.appendChild(modal);
-    modal.hidden=false;
-    modal.classList.add("show");
-    modal.style.setProperty("display","flex","important");
-    modal.style.setProperty("visibility","visible","important");
-    modal.style.setProperty("opacity","1","important");
-    modal.style.setProperty("z-index","2147483000","important");
-    modal.setAttribute("role","dialog");
-    modal.setAttribute("aria-modal","true");
-    document.body.classList.add("account-dialog-open");
-    document.body.style.overflow="hidden";
-    var message=document.getElementById("customerAccountMessage");
-    if(message) message.textContent="";
-    if(typeof window.refreshCustomerAccount==="function"){
-      Promise.resolve().then(function(){return window.refreshCustomerAccount();})
-        .catch(function(error){
-          console.error("Could not refresh customer account:",error);
-          if(message) message.textContent=error && error.message ? error.message : "Your account could not be loaded. Please try again.";
-        });
-    }
-  }
-  function closeAccountSafely(){
-    var modal=document.getElementById("customerAccountModal");
-    if(!modal)return;
-    modal.classList.remove("show");
-    modal.hidden=true;
-    modal.style.setProperty("display","none","important");
-    modal.removeAttribute("aria-modal");
-    document.body.classList.remove("account-dialog-open");
-    document.body.style.overflow="";
-  }
-  document.addEventListener("click",function(event){
-    var button=event.target && event.target.closest ? event.target.closest("#myAccountButton") : null;
-    if(button){
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      openAccountSafely();
-      return;
-    }
-    var modal=document.getElementById("customerAccountModal");
-    if(modal && event.target===modal) closeAccountSafely();
-    if(event.target && event.target.closest && event.target.closest("#customerAccountModal .close")) closeAccountSafely();
-  },true);
-  document.addEventListener("keydown",function(event){
-    if(event.key==="Escape") closeAccountSafely();
-  });
-})();
-
-</script>
-</body></html>";
+ return "<!doctype html><html><head><meta charset=\"utf-8\"><title>"+esc(title)+"</title><style>body{font-family:Arial,sans-serif;color:#222;padding:32px;max-width:800px;margin:auto}h1{color:#b4232c;margin-bottom:4px}.muted{color:#666;font-size:13px}.meta{line-height:1.8;margin:22px 0}table{width:100%;border-collapse:collapse;margin:20px 0}th,td{border-bottom:1px solid #ddd;padding:10px;text-align:left}th{background:#f5f2f0}.total{text-align:right;font-size:20px;font-weight:bold;margin-top:18px}.note{margin-top:28px;padding:14px;background:#fff5e8;border-left:4px solid #d88a24;font-size:13px}footer{margin-top:35px;border-top:1px solid #ddd;padding-top:12px;color:#666;font-size:12px}@media print{body{padding:0}}</style></head><body><h1>Lynn’s Moreish</h1><div class=\"muted\">Good food. Great taste. Pure Moreishness. · Afienya, Ghana</div><h2>"+esc(title)+"</h2><div class=\"meta\">"+detailRows+"</div><table><thead><tr><th>Item</th><th>Quantity</th><th>Unit price</th><th>Amount</th></tr></thead><tbody>"+itemRows+"</tbody></table><div class=\"total\">Total: "+money(total)+"</div><div class=\"note\">"+esc(disclaimer)+"</div><footer>Thank you for considering Lynn’s Moreish. Please contact our team to confirm details.</footer><script>window.onload=()=>setTimeout(()=>window.print(),300)<\\/script></body></html>";
 }
 function openPrintDocument(html){const w=window.open("","_blank");if(!w){alert("Please allow pop-ups to download or print your PDF.");return}w.document.open();w.document.write(html);w.document.close()}
 function downloadEventEstimate(){const lines=getEstimateLines();if(!lines.length){alert("Please enter a quantity for at least one menu item.");return}const total=lines.reduce((a,x)=>a+x.line_total,0);const details=[["Prepared for",document.getElementById("eventCustomerName").value.trim()||"Customer"],["Phone",document.getElementById("eventPhone").value.trim()],["Event",document.getElementById("eventType").value],["Event date",document.getElementById("eventDate").value],["Location",document.getElementById("eventLocation").value.trim()],["Guests",document.getElementById("eventGuests").value]];openPrintDocument(estimateDocumentHtml("Event Catering Estimate",details,lines,total,"PRELIMINARY ESTIMATE ONLY — This is an instant estimate based on current menu prices, not a confirmed booking or final quotation. Lynn’s Moreish will review your request and confirm the final quotation."))}
@@ -1289,6 +1232,60 @@ renderMenu();loadLiveMenu().then(renderEstimateMenu);loadSiteSettings();loadPubl
   }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", initialCustomerPage, {once:true});
   else initialCustomerPage();
+})();
+</script>
+
+<script id="account-dialog-safety-fix">
+(function(){
+  function openAccountSafely(){
+    var modal=document.getElementById("customerAccountModal");
+    if(!modal){console.error("My Account dialog is missing.");return;}
+    if(modal.parentElement!==document.body) document.body.appendChild(modal);
+    modal.hidden=false;
+    modal.classList.add("show");
+    modal.style.setProperty("display","flex","important");
+    modal.style.setProperty("visibility","visible","important");
+    modal.style.setProperty("opacity","1","important");
+    modal.style.setProperty("z-index","2147483000","important");
+    modal.setAttribute("role","dialog");
+    modal.setAttribute("aria-modal","true");
+    document.body.classList.add("account-dialog-open");
+    document.body.style.overflow="hidden";
+    var message=document.getElementById("customerAccountMessage");
+    if(message) message.textContent="";
+    if(typeof window.refreshCustomerAccount==="function"){
+      Promise.resolve().then(function(){return window.refreshCustomerAccount();})
+        .catch(function(error){
+          console.error("Customer account refresh failed:",error);
+          if(message) message.textContent=error && error.message ? error.message : "Could not load your account. Please try again.";
+        });
+    }
+  }
+  function closeAccountSafely(){
+    var modal=document.getElementById("customerAccountModal");
+    if(!modal)return;
+    modal.classList.remove("show");
+    modal.hidden=true;
+    modal.style.setProperty("display","none","important");
+    modal.removeAttribute("aria-modal");
+    document.body.classList.remove("account-dialog-open");
+    document.body.style.overflow="";
+  }
+  document.addEventListener("click",function(event){
+    var button=event.target && event.target.closest ? event.target.closest("#myAccountButton") : null;
+    if(button){
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      openAccountSafely();
+      return;
+    }
+    var modal=document.getElementById("customerAccountModal");
+    if(modal && event.target===modal) closeAccountSafely();
+    if(event.target && event.target.closest && event.target.closest("#customerAccountModal .close")) closeAccountSafely();
+  },true);
+  document.addEventListener("keydown",function(event){
+    if(event.key==="Escape") closeAccountSafely();
+  });
 })();
 </script>
 </body></html>
